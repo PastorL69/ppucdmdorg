@@ -11,7 +11,7 @@ selling the displays.
 | --- | --- |
 | `/` | Home: hero, specifications and the display line-up (`pages/index.md`, `theme/home.html`) |
 | `/serum/` | Serum (`pages/serum.md`) |
-| `/idea/` | About (`pages/idea.md`) |
+| `/about/` | About (`pages/about.md`) |
 | `/distributors/` | Distributors (`pages/distributors.md`, `theme/distributors.html`) |
 | `/firmware/` | Docs: firmware & updates, with `rev3/` and `legacy/` guides (`pages/firmware/`, `theme/firmware.html`) |
 | `/imprint/`, `/privacy/`, `/terms/` | Imprint, Privacy policy and Terms of use (`pages/*.md`, `theme/legal.html`) |

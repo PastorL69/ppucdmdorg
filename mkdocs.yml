@@ -40,7 +40,7 @@ extra:
     - title: Docs
       path: firmware/
     - title: About
-      path: idea/
+      path: about/
 
   # PPUC/DMD variants. `id` is what distributors list under `variants`.
   # `src` (optional) is a ZeDMD-style .raw frame (24-bit RGB, width x height x 3 bytes) shown on the
