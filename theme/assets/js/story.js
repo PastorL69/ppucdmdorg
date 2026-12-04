@@ -1,8 +1,8 @@
 /*
  * The About page's key moments: the date bar (.steps) works as tabs for the panels (.moment-panel), so
- * one moment is shown at a time. Click a date, use the arrow keys on the bar, or the Earlier / Later
- * buttons. The bar fills up to the current moment (--at on .steps). Without JavaScript every panel is
- * shown, one below the other.
+ * one moment is shown at a time. Click a date, use the arrow keys on the bar, the Earlier / Later
+ * buttons, or swipe a panel on a touch screen. The bar fills up to the current moment (--at on .steps).
+ * Without JavaScript every panel is shown, one below the other.
  */
 (function () {
   "use strict";
@@ -47,6 +47,21 @@
   });
   prev.addEventListener("click", function () { show(current - 1); });
   next.addEventListener("click", function () { show(current + 1); });
+
+  // on touch screens, a horizontal swipe over a panel goes to the next or previous moment
+  var box = document.querySelector(".moment-panels");
+  var x0 = null, y0 = 0;
+  box.addEventListener("touchstart", function (e) {
+    x0 = e.touches.length === 1 ? e.touches[0].clientX : null;
+    y0 = x0 === null ? 0 : e.touches[0].clientY;
+  }, { passive: true });
+  box.addEventListener("touchend", function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 
   bar.hidden = false;
   nav.hidden = false;

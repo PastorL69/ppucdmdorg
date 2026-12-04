@@ -1045,7 +1045,11 @@ a:hover { color: var(--cyan-soft); }
 }
 .moment-panel--now { border-color: rgba(255, 227, 26, 0.4); }
 .moment-panel[hidden] { display: none; }
-.is-tabs .moment-panel { animation: moment-in 0.45s ease-out; }
+/* With the bar on, all panels sit in one grid cell and the hidden ones only turn invisible: the stack is
+   as tall as the longest moment, so the Earlier / Later buttons stay in one place while stepping through. */
+.is-tabs .moment-panels { grid-template-areas: "moment"; }
+.is-tabs .moment-panel { grid-area: moment; animation: moment-in 0.45s ease-out; }
+.is-tabs .moment-panel[hidden] { display: grid; visibility: hidden; animation: none; }
 @keyframes moment-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
@@ -1081,10 +1085,23 @@ a:hover { color: var(--cyan-soft); }
   .moment-media { align-self: stretch; width: 100%; }
   .moment-body { padding: 36px 40px; }
 }
+@media (max-width: 859px) {
+  /* photo on top, story below: the story takes the room a shorter moment leaves and starts at the top */
+  .moment-panel { grid-template-rows: auto 1fr; }
+  .moment-body { justify-content: flex-start; }
+}
 @media (max-width: 700px) {
-  /* on phones the bar shows only the dots; the date is in the panel */
+  /* on phones the bar shows only the dots; the date is in the panel. A wider photo and a little less
+     padding keep the longest moment and the Earlier / Later buttons on one screen. */
   .step-date { display: none; }
   .steps { margin-bottom: 18px; }
+  .moment-media { aspect-ratio: 3 / 2; }
+  .moment-media--contain img { padding: 12px; }
+  .moment-body { padding: 20px 20px 24px; }
+  .moment-date { margin-bottom: 8px; }
+  .moment-body h3 { margin-bottom: 8px; }
+  .moment-text { font-size: 1rem; line-height: 1.6; }
+  .moment-nav { margin-top: 14px; }
 }
 
 /* ---------- Footer ---------- */
