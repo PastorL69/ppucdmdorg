@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add("js")</script>
+  {%- set description = page.meta.description if page and page.meta.description else config.site_description %}
+  <title>{% block title %}{% if page and page.title and page.title != 'PPUC/DMD' %}{{ page.title }} · {% endif %}PPUC/DMD{% endblock %}</title>
+  <meta name="description" content="{{ description }}">
+  {%- if page and page.canonical_url %}
+  <link rel="canonical" href="{{ page.canonical_url }}">
+  {%- endif %}
+  <meta property="og:title" content="{{ page.title ~ ' · ' if page and page.title and page.title != 'PPUC/DMD' }}PPUC/DMD">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:image" content="{{ config.site_url }}assets/img/ppuc-dmd-banner-1200.jpg">
+  <meta name="theme-color" content="#061317">
+  <link rel="icon" type="image/png" href="{{ 'assets/img/dmd-favicon-96.png' | url }}" sizes="96x96">
+  <link rel="apple-touch-icon" href="{{ 'assets/img/dmd-apple-touch-icon.png' | url }}">
+  <link rel="preload" href="{{ 'assets/fonts/inter-latin.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ 'assets/fonts/orbitron-latin.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ 'assets/css/fonts.css' | url }}">
+  <link rel="stylesheet" href="{{ 'assets/css/dmd.css' | url }}">
+  {%- block extrahead %}{% endblock %}
+</head>
+<body class="{% block body_class %}dmd{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{ '' | url }}" aria-label="PPUC/DMD home">
+        <img class="brand-mark" src="{{ 'assets/img/ppuc-mark.png' | url }}" alt="" width="40" height="40">
+        <span class="brand-word">PPUC/DMD</span>
+      </a>
+      <nav class="site-nav" aria-label="PPUC/DMD">
+        {%- for item in config.extra.nav_links %}
+        <a href="{{ item.path | url }}"{% if page and page.url.startswith(item.path) %} class="is-active" aria-current="page"{% endif %}>{{ item.title }}</a>
+        {%- endfor %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    {%- block content %}
+    {%- set has_toc = page.toc and (page.toc | list | length) > 0 and (page.toc | first).children and page.meta.toc != false %}
+    <div class="wrap page{% if has_toc %} page--toc{% endif %}">
+      <article class="prose">
+        {%- if page.meta.parent %}
+        <a class="crumb" href="{{ page.meta.parent | url }}">&larr; {{ page.meta.parent_title or 'Back' }}</a>
+        {%- elif page.meta.kicker %}
+        <p class="kicker">{{ page.meta.kicker }}</p>
+        {%- endif %}
+        {{ page.content }}
+      </article>
+      {%- if has_toc %}
+      <aside class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ul>
+          {%- for h in (page.toc | first).children %}
+          <li><a href="{{ h.url }}">{{ h.title }}</a></li>
+          {%- endfor %}
+        </ul>
+      </aside>
+      {%- endif %}
+    </div>
+    {%- endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="footer-blurb">
+        <strong>PPUC/DMD</strong> uses libraries maintained by <a href="{{ config.extra.ppuc }}">PPUC</a>, the open-source Pinball Power-Up Controller project.
+      </p>
+      <nav class="footer-links" aria-label="More">
+        <a href="{{ config.extra.github }}">GitHub</a>
+        <a href="{{ config.extra.discord }}">Discord</a>
+      </nav>
+      <nav class="footer-legal" aria-label="Legal">
+        <a href="{{ 'imprint/' | url }}">Imprint</a>
+        <a href="{{ 'privacy/' | url }}">Privacy</a>
+        <a href="{{ 'terms/' | url }}">Terms of use</a>
+      </nav>
+    </div>
+  </footer>
+  <script>
+    // Links to other websites open in a new tab; links within this site stay in the same tab.
+    document.querySelectorAll("a[href^='http']").forEach(function (a) {
+      if (a.hostname === location.hostname) return;
+      a.target = "_blank";
+      a.rel = "noopener";
+    });
+  </script>
+  {%- block scripts %}{% endblock %}
+</body>
+</html>

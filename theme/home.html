@@ -1,0 +1,134 @@
+{% extends "main.html" %}
+
+{% block body_class %}dmd dmd-home{% endblock %}
+
+{% block content %}
+{#- The first screen: the display photo with the intro, and the specifications right below it. #}
+<div class="first-screen">
+<section class="hero">
+  <div class="wrap hero-inner">
+    {#- The same photo with the display off (base layer) and three different frames on it; only the dots
+        differ, so a crossfade looks like the display itself switching. On arrival the display powers on
+        (PPUC/DMD fades in over the dark panel), then rotates: PPUC/DMD, ZeDMD, RetroDMD. #}
+    <div class="hero-photo" role="img" aria-label="A PPUC/DMD display showing the PPUC/DMD, ZeDMD and RetroDMD logos in turn">
+      <img class="hero-off" src="{{ 'assets/img/hero/off.webp' | url }}" alt="" width="1600" height="540" fetchpriority="high">
+      <img class="is-active" src="{{ 'assets/img/hero/ppucdmd.webp' | url }}" alt="" width="1600" height="540" fetchpriority="high">
+      <img src="{{ 'assets/img/hero/zedmd.webp' | url }}" alt="" width="1600" height="540">
+      <img src="{{ 'assets/img/hero/retrodmd.webp' | url }}" alt="" width="1600" height="540">
+    </div>
+    <h1 class="hero-tagline">{{ page.meta.tagline }}</h1>
+    <div class="hero-lead">{{ page.content }}</div>
+    <div class="hero-actions">
+      <a class="btn btn--primary" href="{{ 'distributors/' | url }}">Find a distributor</a>
+      <a class="btn" href="{{ 'firmware/' | url }}">Get firmware</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt section--specs" aria-labelledby="specs-title">
+  <div class="wrap">
+    <h2 id="specs-title" class="spec-heading"><span>{{ page.meta.specs_title }}</span></h2>
+    <ul class="specs">
+      {%- for spec in page.meta.specs %}
+      <li class="spec {{ 'spec--list' if spec.list else 'spec--block' }}">
+        <span class="spec-art{% if spec.art %} spec-art--{{ spec.art }}{% endif %}" aria-hidden="true">
+          {%- if spec.image %}<img src="{{ spec.image | url }}" alt="" width="160" height="160">
+          {%- endif -%}
+        </span>
+        <div class="spec-body">
+          <p class="spec-stat">{{ spec.stat }}{% if spec.unit %}<small>{{ spec.unit }}</small>{% endif %}</p>
+          {%- if spec.note %}
+          <p class="spec-note">{{ spec.note }}</p>
+          {%- endif %}
+          {%- if spec.text %}
+          <p class="spec-text">{{ spec.text }}</p>
+          {%- endif %}
+        </div>
+        {%- if spec.list %}
+        {%- if spec.title %}
+        <h3>{{ spec.title }}</h3>
+        {%- endif %}
+        <ul class="spec-tags">
+          {%- for item in spec.list %}
+          {%- if item is mapping %}<li class="is-soon">{{ item.name }}{% if item.soon %} <small>Coming soon</small>{% endif %}</li>
+          {%- else %}<li>{{ item }}</li>{% endif %}
+          {%- endfor %}
+        </ul>
+        {%- if spec.virtual %}
+        <div class="spec-group">
+          {#- One big "Visual Pinball" tag with the virtual platforms nested inside it #}
+          <div class="spec-cluster">
+            <span class="spec-cluster-name">{{ spec.virtual_label or "Visual Pinball" }}</span>
+            <ul class="spec-tags spec-tags--virtual">
+              {%- for item in spec.virtual %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+        {%- endif %}
+        {%- endif %}
+      </li>
+      {%- endfor %}
+  </div>
+</section>
+  <a class="scroll-cue" href="#lineup" aria-label="Scroll to the PPUC/DMD line-up">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </a>
+</div>
+
+<section class="section" id="variants" aria-labelledby="variants-title">
+  <div class="wrap" id="lineup">
+    <p class="kicker">The line-up</p>
+    <h2 id="variants-title" class="section-title">Four resolutions, one platform</h2>
+    <div class="variant-grid">
+      {%- for v in config.extra.variants %}
+      <article class="variant-card" id="variant-{{ v.id }}">
+        <div class="screen">
+          <canvas class="dmd-canvas" data-w="{{ v.width }}" data-h="{{ v.height }}"{% if v.src %} data-src="{{ v.src | url }}"{% endif %}
+                  style="aspect-ratio: {{ v.width }} / {{ v.height }}"
+                  role="img" aria-label="Simulated {{ v.width }} by {{ v.height }} dot matrix display"></canvas>
+        </div>
+        <div class="variant-body">
+          <h3 class="variant-name">DMD <span>{{ v.width }}&times;{{ v.height }}</span></h3>
+          <div class="variant-sellers">
+            <span class="label">Available at</span>
+            <ul class="seller-logos">
+              {%- for d in config.extra.distributors if v.id in d.variants %}
+              <li>
+                <a class="seller-logo" href="{{ 'distributors/' | url }}#{{ d.id }}" style="background: {{ d.logo_bg }}" title="{{ d.name }} ({{ d.region }})">
+                  <img src="{{ d.logo | url }}" alt="{{ d.name }}" loading="lazy">
+                </a>
+              </li>
+              {%- else %}
+              <li class="seller-none">Coming soon</li>
+              {%- endfor %}
+            </ul>
+          </div>
+        </div>
+      </article>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="video-title">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">See it in action</p>
+      <h2 id="video-title" class="section-title">Did you know?</h2>
+      <p class="muted">PPUC/DMD grew out of ZeDMD, the popular high-speed DMD for virtual pinball machines created by David "ZeDrummer" Lafarge. In December 2023, after Markus Kalkbrenner had contributed extensively, David handed ZeDMD over to PPUC, the open-source project Markus started, to develop it further.</p>
+      <div class="hero-actions hero-actions--left">
+        <a class="btn" href="{{ config.extra.discord }}">Join the Discord</a>
+      </div>
+    </div>
+    <a class="video-thumb" href="https://youtu.be/U_8ic-G24y4" aria-label="Watch PPUC/DMD on YouTube">
+      <img src="{{ 'assets/img/video-thumb.webp' | url }}" alt="" loading="lazy" width="480" height="360">
+      <span class="play" aria-hidden="true"></span>
+    </a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ 'assets/js/dmd-matrix.js' | url }}" defer></script>
+<script src="{{ 'assets/js/hero-photo.js' | url }}" defer></script>
+{% endblock %}

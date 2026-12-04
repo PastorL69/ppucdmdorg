@@ -1,0 +1,96 @@
+{% extends "main.html" %}
+
+{#- The About page: what the project is, the people behind it, how the open-source PPUC project and the
+    PPUC/DMD product relate, and the key moments (a date bar with one large panel per moment). All of it comes from the front matter of pages/idea.md; the Markdown below it is
+    the intro text. #}
+{% block content %}
+<div class="wrap page">
+  <header class="page-head story-head">
+    <p class="kicker">{{ page.meta.kicker or page.title }}</p>
+    <h1>{{ page.meta.heading or page.title }}</h1>
+    {%- if page.meta.lead %}
+    <p class="page-lead">{{ page.meta.lead }}</p>
+    {%- endif %}
+  </header>
+
+  <section class="about-intro">
+    <div class="about-text">
+      {%- if page.meta.intro_title %}<h2>{{ page.meta.intro_title }}</h2>{% endif %}
+      {{ page.content }}
+    </div>
+    {%- if page.meta.people %}
+    <ul class="founders">
+      {%- for f in page.meta.people %}
+      <li class="founder">
+        <img class="founder-photo" src="{{ (f.photo or 'assets/img/profile.svg') | url }}" alt="" width="88" height="88" loading="lazy">
+        <span class="founder-name">{{ f.name }}</span>
+        {%- if f.role %}<span class="founder-role">{{ f.role }}</span>{% endif %}
+        {%- if f.text %}<span class="founder-text">{{ f.text }}</span>{% endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+  </section>
+
+  {%- if page.meta.relation %}
+  <section class="relation" aria-labelledby="relation-title">
+    <h2 class="section-title section-title--sm" id="relation-title">{{ page.meta.relation_title or 'Open source and the product' }}</h2>
+    <div class="relation-cards">
+      {%- for r in page.meta.relation %}
+      <article class="relation-card">
+        {%- if r.kicker %}<p class="relation-kicker">{{ r.kicker }}</p>{% endif %}
+        <p>{{ r.text }}</p>
+      </article>
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endif %}
+
+  {%- if page.meta.moments %}
+  {%- set n = page.meta.moments | length %}
+  <section class="story" aria-labelledby="story-title">
+    <h2 class="section-title section-title--sm" id="story-title">{{ page.meta.moments_title or 'Key moments' }}</h2>
+    {#- The date bar, the panels' tabs; story.js shows it and one panel at a time. Without JavaScript all
+        panels are shown, one below the other. #}
+    <div class="steps" role="tablist" aria-label="{{ page.meta.moments_title or 'Key moments' }}" style="--n: {{ n }}" hidden>
+      {%- for m in page.meta.moments %}
+      <button class="step{% if loop.last %} step--now{% endif %}" type="button" role="tab" id="step-{{ loop.index }}" aria-controls="moment-{{ loop.index }}" aria-selected="false" tabindex="-1">
+        <span class="step-dot" aria-hidden="true"></span>
+        <span class="step-date">{{ m.date }}</span>
+      </button>
+      {%- endfor %}
+    </div>
+    <div class="moment-panels">
+      {%- for m in page.meta.moments %}
+      <article class="moment-panel{% if loop.last %} moment-panel--now{% endif %}" id="moment-{{ loop.index }}" role="tabpanel" aria-labelledby="step-{{ loop.index }}">
+        <div class="moment-media{% if m.fit == 'contain' %} moment-media--contain{% endif %}">
+          {%- if m.image %}
+          <img src="{{ m.image | url }}" alt="" loading="lazy">
+          {%- endif %}
+        </div>
+        <div class="moment-body">
+          <p class="moment-date"><span>{{ loop.index }} / {{ n }}</span> {{ m.date }}</p>
+          <h3>{{ m.title }}</h3>
+          <p class="moment-text">{{ m.text }}</p>
+          {%- if m.closing %}
+          <p class="moment-closing">{{ m.closing }}</p>
+          {%- endif %}
+          {%- if m.cta %}
+          <a class="btn btn--primary" href="{{ m.path | url }}">{{ m.cta }}</a>
+          {%- endif %}
+        </div>
+      </article>
+      {%- endfor %}
+    </div>
+    <div class="moment-nav" hidden>
+      <button class="btn moment-prev" type="button">&larr; Earlier</button>
+      <button class="btn moment-next" type="button">Later &rarr;</button>
+    </div>
+  </section>
+  {%- endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ 'assets/js/story.js' | url }}" defer></script>
+{% endblock %}

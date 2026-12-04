@@ -1,0 +1,22 @@
+{% extends "main.html" %}
+
+{% block title %}Page not found · PPUC/DMD{% endblock %}
+
+{% block extrahead %}
+  <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block content %}
+<div class="wrap page">
+  <header class="page-head">
+    <p class="kicker">Error 404</p>
+    <h1>Tilt! Page not found.</h1>
+    <div class="page-lead"><p>The page you were looking for doesn't exist, or it has moved.</p></div>
+  </header>
+  <div class="hero-actions hero-actions--left">
+    <a class="btn btn--primary" href="{{ '' | url }}">PPUC/DMD home</a>
+    <a class="btn" href="{{ 'distributors/' | url }}">Distributors</a>
+    <a class="btn" href="{{ 'firmware/' | url }}">Firmware</a>
+  </div>
+</div>
+{% endblock %}

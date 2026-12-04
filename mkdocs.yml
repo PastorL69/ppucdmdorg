@@ -1,0 +1,116 @@
+# ppucdmd.org: the PPUC/DMD website.
+# Build with `mkdocs build` (output in site/), or preview with `mkdocs serve`.
+
+site_name: PPUC/DMD
+site_url: https://ppucdmd.org/
+site_description: PPUC/DMD is a full-colour replacement dot matrix display for real pinball machines, with Serum v1 and v2 colorizations.
+docs_dir: pages
+site_dir: site
+use_directory_urls: true
+strict: true
+
+theme:
+  name: null
+  custom_dir: theme
+  static_templates:
+    - 404.html
+
+plugins: []
+
+markdown_extensions:
+  - toc:
+      permalink: "#"
+      title: On this page
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+
+extra:
+  discord: https://discord.gg/fkkk4MbBn5
+  github: https://github.com/PPUC
+  ppuc: https://ppuc.org
+
+  # Header navigation. Paths are relative to the site root.
+  nav_links:
+    - title: Serum
+      path: serum/
+    - title: Distributors
+      path: distributors/
+    - title: Docs
+      path: firmware/
+    - title: About
+      path: idea/
+
+  # PPUC/DMD variants. `id` is what distributors list under `variants`.
+  # `src` (optional) is a ZeDMD-style .raw frame (24-bit RGB, width x height x 3 bytes) shown on the
+  # variant's simulated display instead of the "PPUC/DMD WxH" text.
+  variants:
+    - id: 128x16
+      width: 128
+      height: 16
+    - id: 128x32
+      width: 128
+      height: 32
+    - id: 192x64
+      width: 192
+      height: 64
+      src: assets/dmd/ppucdmd-192x64.raw
+    - id: 256x64
+      width: 256
+      height: 64
+
+  # Certified distributors. Logos live in theme/assets/img/distributors/.
+  # `logo_bg` is the panel colour behind the logo, so each logo sits on its own background.
+  # `brand` is the name the distributor sells the PPUC/DMD display under.
+  # `ships_worldwide: true` shows a "Ships worldwide" tag next to the region.
+  # `display` (optional) is a ZeDMD-style .raw frame (24-bit RGB, width x height x 3 bytes) shown as a
+  # dot matrix display on the distributor's card instead of the logo. The logo stays as the fallback.
+  distributors:
+    - id: janspinballmods
+      name: Jan's Pinball Mods
+      region: The Netherlands
+      ships_worldwide: true
+      url: https://janspinballmods.com
+      logo: assets/img/distributors/janspinballmods.png
+      logo_bg: "#000000"
+      brand: PPUC/DMD
+      display:
+        src: assets/dmd/ppucdmd-256x64.raw
+        width: 256
+        height: 64
+      variants: [128x32, 192x64]
+    - id: retrocity
+      name: Retrocity
+      region: Australia
+      ships_worldwide: true
+      url: https://retrocity.com
+      logo: assets/img/distributors/retrocity.png
+      logo_bg: "#000000"
+      brand: RetroDMD
+      display:
+        src: assets/dmd/retrodmd-256x64.raw
+        width: 256
+        height: 64
+      variants: [128x16, 128x32, 192x64, 256x64]
+
+  # The operator of this website, for the Imprint (Impressum), Privacy and Terms pages. Required for a
+  # commercial website in the EU (article 3:15d BW, as the operator is in the Netherlands). Every TODO must
+  # be filled in before publishing: the Imprint page shows a warning while one is left.
+  legal:
+    name: "Jan Vos"
+    company: "Jan's Pinball Mods"
+    address:
+      - "Vinkenburg 40"
+      - "2135 BN Hoofddorp"
+      - "The Netherlands"
+    email: "info@janspinballmods.com"
+    # Optional: a second direct way to reach the operator besides email.
+    phone: ""
+    # Chamber of Commerce (KvK) registration, and the VAT number (empty under the Dutch KOR scheme).
+    register: "Chamber of Commerce (KvK) 53310055"
+    vat_id: ""
+    # The country whose law applies to the Terms of use, and the data protection authority there.
+    country: "the Netherlands"
+    authority: 'Autoriteit Persoonsgegevens, <a href="https://autoriteitpersoonsgegevens.nl">autoriteitpersoonsgegevens.nl</a>'
+    updated: "4 December 2026"
