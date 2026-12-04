@@ -68,7 +68,7 @@ moments:
     image: img/story/15-all-in-one.webp
   - date: November 2026
     title: REV 3 - Finale
-    text: Built around the Pi Zero 2W and RP2354B, PPUC/DMD is designed specifically for Serum colorizations. It is able to keep up with the speed and huge color range of the files without any drawbacks. Looking back, both Markus and Jan agree that the goal of the PPUC/DMD project has now been achieved.
+    text: Built around the Pi Zero 2W and RP2354B, PPUC/DMD is designed specifically for Serum colorizations. It is able to keep up with the speed and color range without any drawbacks. Looking back, both Markus and Jan agree that the goal of the PPUC/DMD project has now been achieved.
     image: assets/img/hero/ppucdmd.webp
     fit: contain
 ---
