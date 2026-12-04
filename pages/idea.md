@@ -25,7 +25,7 @@ relation:
   - kicker: The open-source project
     text: PPUC, the Pinball Power-Up Controller project, is an open-source hobby and DIY project started by Markus Kalkbrenner. It maintains ZeDMD, libserum and dmdreader, the libraries PPUC/DMD is built on, but also software to drive real pinball machines with custom hardware.
   - kicker: The product
-    text: PPUC/DMD as a product is driven by Jan. At the time of writing displays are only sold by Jan's Pinball Mods and Retrocity, guaranteeing proper support. In the not too distant future, once PPUC/DMD is well established, its software and hardware design will be open-sourced to the public.
+    text: PPUC/DMD as a product is driven by Jan. At the time of writing displays are only sold by Jan's Pinball Mods and Retrocity, guaranteeing proper support. In the not too distant future, once PPUC/DMD is well established, its software and hardware design will be open-sourced in PPUC fashion.
 
 # The key moments: a date bar with one large panel per moment. `image` is a photo in pages/img/story/
 # (4:3, cropped to fit) or any picture of the site; `fit: contain` shows the whole picture instead, for
@@ -60,7 +60,7 @@ moments:
     image: img/story/10-rev2-bare.webp
   - date: December 2025
     title: Every system
-    text: What first seemed a dream with REV 2 becomes a reality. Around the same time Andrew from Retrocity joins the project. He provides DMD signal dumps from a wide range of manufacturers, allowing Jan and Markus to add support for Data East, Capcom, Gottlieb, Alvin G., Homepin, Sega and more.
+    text: Around the same time Andrew from Retrocity joins the project. He provides extensive user experience ideas and DMD signal dumps from a wide range of manufacturers, allowing Jan and Markus to add support for Data East, Capcom, Gottlieb, Alvin G., Homepin, Sega and more.
     image: img/story/14-retrocity.webp
   - date: May 2026
     title: All in one
