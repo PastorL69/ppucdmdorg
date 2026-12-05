@@ -4,7 +4,7 @@ template: story.html
 description: What PPUC/DMD is, how it relates to the open-source PPUC project, and the story from Serum and ZeDMD to the all-in-one board.
 kicker: About
 heading: About PPUC/DMD
-lead: "It all started in 2023 with one goal: get Serum running on real pinball machines, and make it easy to approach for users and colorizers alike. Using the latest technology, the aim was a great performing device with no drawbacks."
+lead: "It started in 2023 with one goal: get Serum running on real pinball machines, and make it easy to approach for users and colorizers alike. Using the latest technology, the aim was a great performing device with no drawbacks."
 
 # The people behind it. `photo` (optional) is a square picture in pages/img/about/, shown in black and
 # white; without one, a profile silhouette is shown.
@@ -25,7 +25,7 @@ relation:
   - kicker: The open-source project
     text: PPUC, the Pinball Power-Up Controller project, is an open-source hobby and DIY project started by Markus Kalkbrenner. It maintains ZeDMD, libserum and dmdreader, the libraries PPUC/DMD is built on, but also software to drive real pinball machines with custom hardware.
   - kicker: The product
-    text: PPUC/DMD as a product is driven by Jan. At the time of writing displays are only sold by Jan's Pinball Mods and Retrocity, guaranteeing proper support. In the not too distant future, once PPUC/DMD is well established, its software and hardware design will be open-sourced in PPUC fashion.
+    text: PPUC/DMD as a product is driven by Jan. At the time of writing displays are only sold by Jan's Pinball Mods and Retrocity, guaranteeing proper support. As soon as PPUC/DMD is well established, the hardware design will be open-sourced, together with a free downloadable image.
 
 # The key moments: a date bar with one large panel per moment. `image` is a photo in pages/img/story/
 # (4:3, cropped to fit) or any picture of the site; `fit: contain` shows the whole picture instead, for
@@ -34,7 +34,7 @@ moments_title: The storyline of PPUC/DMD
 moments:
   - date: December 2022
     title: Serum and ZeDMD
-    text: David "ZeDrummer" Lafarge creates <a href="https://github.com/PPUC/ZeDMD">ZeDMD</a> and the Serum colorization format, with PPUC founder Markus contributing to both projects from the start.
+    text: With virtual pinball in mind, David "ZeDrummer" Lafarge creates <a href="https://github.com/PPUC/ZeDMD">ZeDMD</a> and the Serum colorization format, with PPUC founder Markus contributing to both projects from the start.
     image: img/story/00-serum-zedmd.webp
   - date: November 2023
     title: Real pinball
@@ -43,7 +43,7 @@ moments:
     fit: contain
   - date: December 2023
     title: ZeDMD gets a new home
-    text: After many contributions from Markus, David hands the ZeDMD project over to PPUC for further development. From here on, ZeDMD is maintained within the PPUC organization, and later becomes a key building block of PPUC/DMD.
+    text: After many contributions from Markus, David hands the ZeDMD project over to PPUC for further development. From here on, ZeDMD is maintained within the PPUC organization.
     image: img/story/02-zedmd-logo.webp
     fit: contain
   - date: March 2025
@@ -52,7 +52,7 @@ moments:
     image: img/story/03-alphadmd-built.webp
   - date: July 2025
     title: REV 1 - The Supporter Edition
-    text: <a href="https://pinside.com/pinball/forum/topic/dmd-serum-for-real-pins">AlphaDMD</a> sends the RGB panel data from the Pi, which causes all sorts of issues. The new approach uses an ESP32-S3 as a ZeDMD to do this instead. Around this time Markus also takes over <a href="https://github.com/PPUC/dmdreader#project-credits">dmdreader</a> development. At the time only Stern SAM and SPIKE 1 are supported.
+    text: <a href="https://pinside.com/pinball/forum/topic/dmd-serum-for-real-pins">AlphaDMD</a> sends the RGB panel data from the Pi, which causes all sorts of issues. The new approach uses an ESP32-S3 as a ZeDMD to do this instead. Around this time Markus also takes over <a href="https://github.com/PPUC/dmdreader#project-credits">dmdreader</a> development. Unfortunately, only Stern SAM and SPIKE 1 are supported.
     image: img/story/07-supporter-rev1a.webp
   - date: November 2025
     title: REV 2 - RP2354B
@@ -68,7 +68,7 @@ moments:
     image: img/story/15-all-in-one.webp
   - date: November 2026
     title: REV 3 - Finale
-    text: Built around the Pi Zero 2W and RP2354B, PPUC/DMD is designed specifically for Serum colorizations. It is able to keep up with the speed and color range without any drawbacks. Looking back, both Markus and Jan agree that the goal of the PPUC/DMD project has now been achieved.
+    text: Built around the Pi Zero 2W and RP2354B, the REV 3 is designed specifically for Serum colorizations. Looking back, both Markus and Jan agree that the goal of the project has now been achieved.
     image: assets/img/hero/ppucdmd.webp
     fit: contain
 ---
