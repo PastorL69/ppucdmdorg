@@ -82,11 +82,19 @@
     <div class="variant-grid">
       {%- for v in config.extra.variants %}
       <article class="variant-card" id="variant-{{ v.id }}">
+        {%- if v.photos %}
+        <div class="variant-photo">
+          {%- for p in v.photos %}
+          <img{% if loop.first %} class="is-active"{% endif %} src="{{ p | url }}" alt="{% if loop.first %}PPUC/DMD {{ v.width }}&times;{{ v.height }} board{% endif %}" loading="lazy">
+          {%- endfor %}
+        </div>
+        {%- else %}
         <div class="screen">
           <canvas class="dmd-canvas" data-w="{{ v.width }}" data-h="{{ v.height }}"{% if v.src %} data-src="{{ v.src | url }}"{% endif %}
                   style="aspect-ratio: {{ v.width }} / {{ v.height }}"
                   role="img" aria-label="Simulated {{ v.width }} by {{ v.height }} dot matrix display"></canvas>
         </div>
+        {%- endif %}
         <div class="variant-body">
           <h3 class="variant-name">DMD <span>{{ v.width }}&times;{{ v.height }}</span></h3>
           <div class="variant-sellers">
@@ -115,7 +123,7 @@
     <div>
       <p class="kicker">See it in action</p>
       <h2 id="video-title" class="section-title">Did you know?</h2>
-      <p class="muted">PPUC/DMD grew out of ZeDMD, the popular high-speed DMD for virtual pinball machines created by David "ZeDrummer" Lafarge. After extensive contributions from PPUC founder Markus Kalkbrenner, David put his full trust in him and handed ZeDMD over to the PPUC organization in December 2023.</p>
+      <p class="muted">PPUC/DMD grew out of ZeDMD, the popular high-speed DMD for virtual pinball machines created by David "ZeDrummer" Lafarge. Markus Kalkbrenner, founder of PPUC, contributed so extensively that David put his full trust in him and handed ZeDMD over to the PPUC organization in December 2023.</p>
       <div class="hero-actions hero-actions--left">
         <a class="btn" href="{{ config.extra.discord }}">Join the Discord</a>
       </div>
@@ -131,4 +139,5 @@
 {% block scripts %}
 <script src="{{ 'assets/js/dmd-matrix.js' | url }}" defer></script>
 <script src="{{ 'assets/js/hero-photo.js' | url }}" defer></script>
+<script src="{{ 'assets/js/lineup-photos.js' | url }}" defer></script>
 {% endblock %}

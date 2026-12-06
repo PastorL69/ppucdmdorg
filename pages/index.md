@@ -24,7 +24,7 @@ specs:
     text: Keeps even near-identical colours clearly apart, for smooth, rich gradients.
   - image: assets/img/specs/refresh.webp
     stat: High refresh rate
-    note: Rock-solid performance
+    note: Solid performance
     text: Low frame response times and no visible flicker, even on HD displays.
   - image: assets/img/specs/dmd.webp
     stat: 15 Supported systems

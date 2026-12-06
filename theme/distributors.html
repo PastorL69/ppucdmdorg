@@ -38,8 +38,12 @@
             </div>
           </div>
         </div>
-        {%- if d.brand %}
-        <p class="distributor-brand">Distributes PPUC/DMD displays under the <strong>{{ d.brand }}</strong> name.</p>
+        {%- if d.region or d.brand %}
+        <p class="distributor-brand">
+          {%- if d.region %}Based in {{ d.region }}.{% endif %}
+          {%- if d.region and d.brand %} {% endif %}
+          {%- if d.brand %}Distributes PPUC/DMD displays under the <strong>{{ d.brand }}</strong> name.{% endif -%}
+        </p>
         {%- endif %}
         <p class="label">Displays offered</p>
         <ul class="chips">

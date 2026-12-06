@@ -45,20 +45,33 @@ extra:
   # PPUC/DMD variants. `id` is what distributors list under `variants`.
   # `src` (optional) is a ZeDMD-style .raw frame (24-bit RGB, width x height x 3 bytes) shown on the
   # variant's simulated display instead of the "PPUC/DMD WxH" text.
+  # `photos` (optional) are pictures of the board in theme/assets/img/lineup/, shown on the home page
+  # line-up card instead of the simulated display. With more than one, the card fades from one to the
+  # next, starting with the first.
   variants:
     - id: 128x16
       width: 128
       height: 16
+      photos:
+        - assets/img/lineup/128x16.webp
     - id: 128x32
       width: 128
       height: 32
+      photos:
+        - assets/img/lineup/128x32-ppucdmd.webp
+        - assets/img/lineup/128x32-retrodmd.webp
     - id: 192x64
       width: 192
       height: 64
       src: assets/dmd/ppucdmd-192x64.raw
+      photos:
+        - assets/img/lineup/192x64-ppucdmd.webp
+        - assets/img/lineup/192x64-retrodmd.webp
     - id: 256x64
       width: 256
       height: 64
+      photos:
+        - assets/img/lineup/256x64.webp
 
   # Certified distributors. Logos live in theme/assets/img/distributors/.
   # `logo_bg` is the panel colour behind the logo, so each logo sits on its own background.
@@ -69,7 +82,7 @@ extra:
   distributors:
     - id: janspinballmods
       name: Jan's Pinball Mods
-      region: The Netherlands
+      region: the Netherlands
       ships_worldwide: true
       url: https://janspinballmods.com
       logo: assets/img/distributors/janspinballmods.png

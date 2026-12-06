@@ -3,7 +3,7 @@ title: About
 template: story.html
 description: What PPUC/DMD is, how it relates to the open-source PPUC project, and the story from Serum and ZeDMD to the all-in-one board.
 kicker: About
-heading: About PPUC/DMD
+heading: PPUC/DMD
 lead: "It started in 2023 with one goal: get Serum running on real pinball machines, and make it easy to approach for users and colorizers alike. Using the latest technology, the aim was a great performing device with no drawbacks."
 
 # The people behind it. `photo` (optional) is a square picture in pages/img/about/, shown in black and
@@ -29,7 +29,8 @@ relation:
 
 # The key moments: a date bar with one large panel per moment. `image` is a photo in pages/img/story/
 # (4:3, cropped to fit) or any picture of the site; `fit: contain` shows the whole picture instead, for
-# screenshots and wide pictures. `text` may contain HTML, such as a link.
+# screenshots and wide pictures. `images` (a list, instead of `image`) stacks several pictures top to
+# bottom. `text` may contain HTML, such as a link.
 moments_title: The storyline of PPUC/DMD
 moments:
   - date: December 2022
@@ -53,11 +54,11 @@ moments:
   - date: July 2025
     title: REV 1 - The Supporter Edition
     text: <a href="https://pinside.com/pinball/forum/topic/dmd-serum-for-real-pins">AlphaDMD</a> sends the RGB panel data from the Pi, which causes all sorts of issues. The new approach uses an ESP32-S3 as a ZeDMD to do this instead. Around this time Markus also takes over <a href="https://github.com/PPUC/dmdreader#project-credits">dmdreader</a> development. Unfortunately, only Stern SAM and SPIKE 1 are supported.
-    image: img/story/07-supporter-rev1a.webp
+    image: img/story/07-rev1-installed.webp
   - date: November 2025
     title: REV 2 - RP2354B
     text: 'Out of nowhere, <a href="https://github.com/PPUC/ZeDMD/pull/100">Cpasjuste</a> ports ZeDMD to the Pico. Jan sees an opportunity: what if the Pico that already reads the DMD signal through <a href="https://github.com/PPUC/dmdreader">dmdreader</a> could drive the RGB panel too? A difficult task, but Jan quickly creates a PCB, making REV 2 official. From here on it is up to Markus to figure out the software complexity.'
-    image: img/story/10-rev2-bare.webp
+    image: img/story/10-rev2-installed.webp
   - date: December 2025
     title: Every system
     text: Around the same time Andrew from Retrocity joins the project. He provides extensive user experience ideas and DMD signal dumps from a wide range of manufacturers, allowing Jan and Markus to add support for Data East, Capcom, Gottlieb, Alvin G., Homepin, Sega and more.
@@ -65,17 +66,20 @@ moments:
   - date: May 2026
     title: All in one
     text: The all-in-one prototype puts everything on one board. It also gets a set of 3-pin headers for ARGB support. Years ago, Markus and Jan talked about Serum colorizations also sending out LED strip data. After several tests pushing the RP2354B to its limits, that turns out to easily be possible.
-    image: img/story/15-all-in-one.webp
+    image: img/story/15-all-in-one-argb.webp
   - date: November 2026
     title: REV 3 - Finale
     text: Built around the Pi Zero 2W and RP2354B, the REV 3 is designed specifically for Serum colorizations. Looking back, both Markus and Jan agree that the goal of the project has now been achieved.
-    image: assets/img/hero/ppucdmd.webp
+    images:
+      - assets/img/hero/ppucdmd.webp
+      - img/story/16-rev3-back.webp
     fit: contain
 ---
 PPUC/DMD is a full-colour replacement dot matrix display for real pinball machines. Even without
-colorizations it works as a regular LED display on a wide range of DMD systems: WPC, Data East, Sega, Stern
-Whitestar, SAM, SPIKE 1, Capcom, Gottlieb/Premier, Alvin G., Homepin and more. The display also works in a
-virtual pinball environment over USB, leveraging ZeDMD.
+colorizations it works as a regular LED display on a wide range of DMD systems: WPC & WPC95, Data East, Sega,
+Stern Whitestar, SAM, SPIKE 1, Capcom, Gottlieb/Premier, Alvin G. & Co, Homepin, Spinball, Sleic/Petaco and
+Dotmation. The display also works in a
+virtual pinball environment over USB, leveraging [ZeDMD](https://github.com/PPUC/ZeDMD).
 
 PPUC/DMD uses libraries maintained by [PPUC](https://ppuc.org), the open-source Pinball Power-Up
 Controller project.

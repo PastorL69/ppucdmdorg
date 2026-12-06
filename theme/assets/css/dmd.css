@@ -349,6 +349,34 @@ a:hover { color: var(--cyan-soft); }
   box-shadow: 0 0 0 5px #000, 0 0 0 6px #1b2a2f, 0 0 28px rgba(62, 232, 255, 0.16);
 }
 
+/* Board photo (transparent background) on the same dark stage as the simulated screen. Every card gets
+   the same box and each board is fitted inside, so wide and square boards line up. */
+.variant-photo {
+  position: relative;
+  aspect-ratio: 3 / 1;
+  background: radial-gradient(ellipse at center, #0b1a1f, #020607 75%);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+/* Pinned inside the box (a percentage height in a grid or flex box would fall back to the photo's own
+   height and crop it), then fitted whole with object-fit. */
+.variant-photo img {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  display: block;
+  width: calc(100% - 36px);
+  height: calc(100% - 28px);
+  object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.6));
+  opacity: 0;
+  transition: transform 0.35s ease, opacity 1.6s ease;
+}
+/* With several photos, lineup-photos.js moves "is-active" from one to the next: they crossfade. */
+.variant-photo img.is-active { opacity: 1; }
+.variant-card:hover .variant-photo img { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) { .variant-photo img { transition: none; } }
+
 .variant-body { padding: 20px 22px 22px; }
 .variant-name {
   margin: 0 0 16px;
@@ -1059,6 +1087,26 @@ a:hover { color: var(--cyan-soft); }
 .moment-media { aspect-ratio: 4 / 3; background: #03090b; }
 .moment-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .moment-media--contain img { object-fit: contain; padding: 18px; }
+/* Several pictures (`images`), stacked top to bottom and centred. Each is shown whole; when they do not
+   fit the height of the panel they shrink together instead of overflowing. */
+.moment-media--stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-height: 0;
+  padding: 18px;
+  overflow: hidden;
+}
+.moment-media--stack img,
+.moment-media--contain.moment-media--stack img {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  object-fit: contain;
+}
 
 .moment-body { display: flex; flex-direction: column; justify-content: center; padding: 26px 24px 30px; }
 .moment-date {

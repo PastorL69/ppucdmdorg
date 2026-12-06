@@ -63,8 +63,12 @@
     <div class="moment-panels">
       {%- for m in page.meta.moments %}
       <article class="moment-panel{% if loop.last %} moment-panel--now{% endif %}" id="moment-{{ loop.index }}" role="tabpanel" aria-labelledby="step-{{ loop.index }}">
-        <div class="moment-media{% if m.fit == 'contain' %} moment-media--contain{% endif %}">
-          {%- if m.image %}
+        <div class="moment-media{% if m.fit == 'contain' %} moment-media--contain{% endif %}{% if m.images %} moment-media--stack{% endif %}">
+          {%- if m.images %}
+          {%- for img in m.images %}
+          <img src="{{ img | url }}" alt="" loading="lazy">
+          {%- endfor %}
+          {%- elif m.image %}
           <img src="{{ m.image | url }}" alt="" loading="lazy">
           {%- endif %}
         </div>
