@@ -268,11 +268,8 @@ a:hover { color: var(--cyan-soft); }
   place-items: center;
   color: var(--muted);
   border-radius: 50%;
-  animation: cue 2.2s ease-in-out infinite;
 }
 .scroll-cue:hover { color: var(--cyan); }
-@keyframes cue { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(6px); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } }
 @media (max-height: 640px) { .scroll-cue { display: none; } }
 .hero-actions--left { justify-content: flex-start; }
 

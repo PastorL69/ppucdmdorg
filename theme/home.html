@@ -85,7 +85,7 @@
         {%- if v.photos %}
         <div class="variant-photo">
           {%- for p in v.photos %}
-          <img{% if loop.first %} class="is-active"{% endif %} src="{{ p | url }}" alt="{% if loop.first %}PPUC/DMD {{ v.width }}&times;{{ v.height }} board{% endif %}" loading="lazy">
+          <img{% if loop.first %} class="is-active"{% endif %} src="{{ p | url }}" alt="{% if loop.first %}{{ v.width }}&times;{{ v.height }} display showing its start-up logo{% endif %}" loading="lazy">
           {%- endfor %}
         </div>
         {%- else %}
