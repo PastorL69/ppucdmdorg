@@ -1,4 +1,5 @@
 {% extends "main.html" %}
+{% import "partials/displays.html" as displays with context %}
 
 {% block body_class %}dmd dmd-home{% endblock %}
 
@@ -20,7 +21,7 @@
     <div class="hero-lead">{{ page.content }}</div>
     <div class="hero-actions">
       <a class="btn btn--primary" href="{{ 'firmware/' | url }}">Read the docs</a>
-      <a class="btn" href="{{ 'serum/' | url }}">Serum</a>
+      <a class="btn" href="{{ 'serum/' | url }}">Read about Serum</a>
     </div>
   </div>
 </section>
@@ -81,38 +82,7 @@
     <h2 id="variants-title" class="section-title">Four resolutions, one platform</h2>
     <div class="variant-grid">
       {%- for v in config.extra.variants %}
-      <article class="variant-card" id="variant-{{ v.id }}">
-        {%- if v.photos %}
-        <div class="variant-photo">
-          {%- for p in v.photos %}
-          <img{% if loop.first %} class="is-active"{% endif %} src="{{ p | url }}" alt="{% if loop.first %}{{ v.width }}&times;{{ v.height }} display showing its start-up logo{% endif %}" loading="lazy">
-          {%- endfor %}
-        </div>
-        {%- else %}
-        <div class="screen">
-          <canvas class="dmd-canvas" data-w="{{ v.width }}" data-h="{{ v.height }}"{% if v.src %} data-src="{{ v.src | url }}"{% endif %}
-                  style="aspect-ratio: {{ v.width }} / {{ v.height }}"
-                  role="img" aria-label="Simulated {{ v.width }} by {{ v.height }} dot matrix display"></canvas>
-        </div>
-        {%- endif %}
-        <div class="variant-body">
-          <h3 class="variant-name">DMD <span>{{ v.width }}&times;{{ v.height }}</span></h3>
-          <div class="variant-sellers">
-            <span class="label">Available at</span>
-            <ul class="seller-logos">
-              {%- for d in config.extra.distributors if v.id in d.variants %}
-              <li>
-                <a class="seller-logo" href="{{ 'distributors/' | url }}#{{ d.id }}" style="background: {{ d.logo_bg }}" title="{{ d.name }} ({{ d.region }})">
-                  <img src="{{ d.logo | url }}" alt="{{ d.name }}" loading="lazy">
-                </a>
-              </li>
-              {%- else %}
-              <li class="seller-none">Coming soon</li>
-              {%- endfor %}
-            </ul>
-          </div>
-        </div>
-      </article>
+      {{ displays.card(v) }}
       {%- endfor %}
     </div>
   </div>

@@ -1,4 +1,5 @@
 {% extends "main.html" %}
+{% import "partials/displays.html" as displays with context %}
 
 {% block content %}
 <div class="wrap page">
@@ -46,11 +47,7 @@
         </p>
         {%- endif %}
         <p class="label">Displays offered</p>
-        <ul class="chips">
-          {%- for v in config.extra.variants if v.id in d.variants %}
-          <li class="chip">{{ v.width }}&times;{{ v.height }}</li>
-          {%- endfor %}
-        </ul>
+        {{ displays.chips(d.variants) }}
         <a class="btn btn--primary btn--block" href="{{ d.url }}" rel="noopener" aria-label="Visit the {{ d.name }} website">Visit website <span aria-hidden="true">&rarr;</span></a>
       </div>
     </article>

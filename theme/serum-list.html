@@ -1,0 +1,100 @@
+{% extends "main.html" %}
+{% import "partials/serum.html" as serum with context %}
+
+{% block content %}
+{%- set s = config.extra.serum %}
+<div class="wrap page serum-page">
+  <header class="page-head">
+    <p class="kicker">{{ page.meta.kicker or 'Serum' }}</p>
+    <h1>{{ page.title }}</h1>
+    <div class="page-lead">{{ page.content }}</div>
+  </header>
+  {{ serum.subnav('list') }}
+
+  {#- Search and filters (serum-list.js); without JavaScript the full list shows. #}
+  <form class="serum-toolbar" role="search" data-serum-filter hidden>
+    <label class="field field--grow">
+      <span class="label">Search</span>
+      <input type="search" name="q" placeholder="Game, ROM or author" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="label">Manufacturer</span>
+      <select name="maker">
+        <option value="">All</option>
+        {%- for m in s.makers %}<option>{{ m }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span class="label">Author</span>
+      <select name="author">
+        <option value="">All</option>
+        {%- for a in s.authors %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span class="label">Display</span>
+      <select name="display">
+        <option value="">All</option>
+        {%- for v in config.extra.variants %}<option value="{{ v.id }}">{{ v.width }}&times;{{ v.height }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span class="label">Sort by</span>
+      <select name="sort">
+        <option value="game">Game</option>
+        <option value="updated">Latest update</option>
+        <option value="year">Year of the game</option>
+      </select>
+    </label>
+  </form>
+  <p class="serum-count" aria-live="polite" data-serum-count>{{ s.colorizations | length }} colorizations</p>
+
+  <div class="serum-table-wrap">
+    <table class="serum-table">
+      <thead>
+        <tr>
+          <th scope="col">Game</th>
+          <th scope="col">ROM</th>
+          <th scope="col">Author</th>
+          <th scope="col">Version</th>
+          <th scope="col">Updated</th>
+          <th scope="col"><span class="visually-hidden">Download</span></th>
+        </tr>
+      </thead>
+      <tbody data-serum-rows>
+        {%- for c in s.colorizations %}
+        <tr id="{{ c.key }}"
+            data-game="{{ c.game | lower }}" data-updated="{{ c.updated }}" data-year="{{ c.year }}" data-maker="{{ c.maker }}"
+            data-authors="{% for a in c.author_list %}{{ a.id }} {% endfor %}" data-displays="{{ c.displays | join(' ') }} "
+            data-search="{{ (c.game ~ ' ' ~ c.rom ~ ' ' ~ c.maker ~ ' ' ~ c.year ~ ' ' ~ (c.author_list | map(attribute='name') | join(' ')) ~ ' ' ~ (c.author_list | map(attribute='aka') | sum(start=[]) | join(' '))) | lower }}">
+          <td class="col-game">
+            <div class="game-cell">
+              <a class="game-thumb" href="{{ serum.href(c) }}" tabindex="-1" aria-hidden="true">{{ serum.backglass(c, true) }}</a>
+              <div>
+                <a class="game-link" href="{{ serum.href(c) }}"><strong>{{ c.game }}</strong></a>
+                <span class="muted">{{ c.maker }}{% if c.year %} &middot; {{ c.year }}{% endif %}</span>
+                {%- if c.colors or c.note %}
+                <span class="row-tags">
+                  {%- if c.colors %}<span class="tag">{{ c.colors }}</span>{% endif %}
+                  {%- if c.note %}<span class="row-note">{{ c.note }}</span>{% endif %}
+                </span>
+                {%- endif %}
+              </div>
+            </div>
+          </td>
+          <td class="col-rom" data-label="ROM">{% if c.rom and c.rom not in ['multiple', 'none'] %}<code>{{ c.rom }}</code>{% elif c.rom == 'multiple' %}<span class="muted">Several</span>{% else %}<span class="muted">&mdash;</span>{% endif %}</td>
+          <td class="col-authors" data-label="Author">{% for a in c.author_list %}{{ serum.author_link(a) }}{% endfor %}</td>
+          <td class="col-version" data-label="Version">{{ c.version }}</td>
+          <td class="col-date" data-label="Updated"><time datetime="{{ c.updated }}">{{ c.updated }}</time></td>
+          <td class="col-dl">{{ serum.download(c) }}</td>
+        </tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+    <p class="serum-empty" data-serum-empty hidden>No colorization matches. Try another name or ROM.</p>
+  </div></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ 'assets/js/serum-list.js' | url }}" defer></script>
+{% endblock %}

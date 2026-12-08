@@ -1,0 +1,56 @@
+# Backglass pictures of the Serum pages: the original artwork of the machine's backglass or translite,
+# the artwork alone (no cabinet, frame or display around it), about 520 pixels wide, saved as
+# theme/assets/img/serum/backglass/<picture>.webp.
+#
+# The picture of a colorization is found by the name of its game: lower case, apostrophes left out,
+# "&" written as "and", the rest turned into dashes ("TRON: Legacy" -> tron-legacy). Set `backglass:`
+# on a colorization to use another picture. Without a picture, the game's name is shown instead.
+#
+# A line per picture says where the scan or photo came from (`source`, not shown on the site); add a
+# `credit` to show a line on the picture itself. Scans are cropped to the art; clear windows of the glass
+# (score displays) are filled black, and shop logos on a few scans were painted out. Where the window
+# shows art on the machine (an insert or hologram behind it), that art is put in from a second picture.
+"24": { source: "Marco Specialties (marcospecialties.com)" }
+ac-dc: { source: "Marco Specialties (marcospecialties.com)" }
+apollo-13: { source: "Marco Specialties (marcospecialties.com)" }
+attack-from-mars: { source: "Marco Specialties (marcospecialties.com)" }
+avatar: { source: "Marco Specialties (marcospecialties.com)" }
+back-to-the-future: { source: "Marco Specialties (marcospecialties.com)" }
+bad-cats: { source: "Marco Specialties (marcospecialties.com); the art in the window from a photo in the Pinside game archive" }
+batman-the-dark-knight: { source: "Stern Store EU (sternpinball.eu)" }
+big-bang-bar: { source: "Custom Pinball (pinballcustom.com)" }
+breakshot: { source: "Pinside game archive" }
+bugs-bunnys-birthday-ball: { source: "Marco Specialties (marcospecialties.com)" }
+champion-pub: { source: "Marco Specialties (marcospecialties.com)" }
+creature-from-the-black-lagoon: { source: "Custom Pinball (pinballcustom.com)" }
+cue-ball-wizard: { source: "Marco Specialties (marcospecialties.com)" }
+diner: { source: "Marco Specialties (marcospecialties.com)" }
+doctor-who: { source: "Marco Specialties (marcospecialties.com)" }
+elvis: { source: "Pinball News" }
+f-14-tomcat: { source: "Marco Specialties (marcospecialties.com)" }
+ghostbusters: { source: "Marco Specialties (marcospecialties.com)" }
+goldeneye: { source: "Prop Store auction" }
+guns-n-roses: { source: "Marco Specialties (marcospecialties.com)" }
+harley-davidson: { source: "Marco Specialties (marcospecialties.com)" }
+iron-man: { source: "Marco Specialties (marcospecialties.com)" }
+lethal-weapon-3: { source: "Marco Specialties (marcospecialties.com)" }
+mary-shelleys-frankenstein: { source: "Marco Specialties (marcospecialties.com)" }
+medieval-madness: { source: "Marco Specialties (marcospecialties.com)" }
+playboy: { source: "Marco Specialties (marcospecialties.com)" }
+ripleys-believe-it-or-not: { source: "Marco Specialties (marcospecialties.com)" }
+scared-stiff: { source: "Ministry of Pinball (ministryofpinball.com)" }
+sharkeys-shootout: { source: "Marco Specialties (marcospecialties.com)" }
+south-park: { source: "Marco Specialties (marcospecialties.com)" }
+star-trek-25th-anniversary: { source: "Marco Specialties (marcospecialties.com); the transporter insert behind the window from an eBay listing" }
+star-trek-the-next-generation: { source: "Marco Specialties (marcospecialties.com)" }
+star-wars: { source: "Marco Specialties (marcospecialties.com)" }
+star-wars-trilogy: { source: "Marco Specialties (marcospecialties.com)" }
+stargate: { source: "Marco Specialties (marcospecialties.com); the hologram behind the gate from the Gottlieb flyer (Marco Specialties)" }
+street-fighter-ii: { source: "Marco Specialties (marcospecialties.com)" }
+super-mario-bros: { source: "Marco Specialties (marcospecialties.com)" }
+the-lord-of-the-rings: { source: "Marco Specialties (marcospecialties.com)" }
+the-sopranos: { source: "Marco Specialties (marcospecialties.com)" }
+the-x-files: { source: "Marco Specialties (marcospecialties.com)" }
+tron-legacy: { source: "Marco Specialties (marcospecialties.com)" }
+truck-stop: { source: "Pinside game archive" }
+world-poker-tour: { source: "Marco Specialties (marcospecialties.com)" }

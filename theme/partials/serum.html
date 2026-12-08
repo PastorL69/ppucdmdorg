@@ -1,0 +1,107 @@
+{#- Shared pieces of the Serum pages. Import with: {% import "partials/serum.html" as serum with context %} -#}
+
+{#- An author's avatar: a picture, or the dot-matrix icon drawn by hooks/serum.py. -#}
+{% macro avatar(a, size="md") -%}
+<span class="dmd-avatar dmd-avatar--{{ size }}" style="--accent: {{ a.color }}">
+  {%- if a.avatar.image %}<img class="dmd-avatar-img" src="{{ a.avatar.image | url }}" alt="{{ a.name }}" loading="lazy">
+  {%- else %}{{ serum_avatar(a) }}{% endif -%}
+</span>
+{%- endmacro %}
+
+{#- The banner of an author: a preset background class, or a picture (bg_style). -#}
+{% macro bg_class(a) -%}
+serum-bg {% if a.background.image %}serum-bg--image{% else %}serum-bg--{{ a.background.preset }}{% endif %}
+{%- endmacro %}
+
+{% macro bg_style(a) -%}
+--accent: {{ a.color }};{% if a.background.image %} background-image: url('{{ a.background.image | url }}');{% endif %}
+{%- endmacro %}
+
+{#- A small author link with avatar. -#}
+{% macro author_link(a) -%}
+<a class="author-link" href="{{ ('serum/authors/' ~ a.id ~ '/') | url }}">{{ avatar(a, "xs") }}<span>{{ a.name }}</span></a>
+{%- endmacro %}
+
+{#- Tabs of the Serum section. -#}
+{% macro subnav(active) -%}
+{%- set s = config.extra.serum %}
+<nav class="serum-subnav" aria-label="Serum">
+  <a href="{{ 'serum/' | url }}"{% if active == 'overview' %} class="is-active" aria-current="page"{% endif %}>Overview</a>
+  <a href="{{ 'serum/colorizations/' | url }}"{% if active == 'list' %} class="is-active" aria-current="page"{% endif %}>Colorizations <span class="count">{{ s.colorizations | length }}</span></a>
+  <a href="{{ 'serum/authors/' | url }}"{% if active == 'authors' %} class="is-active" aria-current="page"{% endif %}>Authors <span class="count">{{ s.authors | length }}</span></a>
+  <a href="{{ 'serum/authors/edit/' | url }}"{% if active == 'edit' %} class="is-active" aria-current="page"{% endif %}>Your profile</a>
+</nav>
+{%- endmacro %}
+
+{#- Download button of a colorization: the hosted file, or "coming soon". -#}
+{% macro download(c, block=false) -%}
+{%- if c.file %}
+<a class="btn btn--primary btn--sm{% if block %} btn--block{% endif %}" href="{{ c.file | url }}" download>Download</a>
+{%- else %}
+<span class="btn btn--sm btn--disabled{% if block %} btn--block{% endif %}" aria-disabled="true" title="The file will be available here soon">Coming soon</span>
+{%- endif %}
+{%- endmacro %}
+
+{#- The backglass picture of a colorization (data/backglass.yml), or a dot-matrix stand-in with the
+    game's name. `small` is the thumbnail of the list, next to the game's name: decorative there.
+    `cls` adds a class: glass--tile (display pages) or glass--hero (the colorization's own page). -#}
+{% macro backglass(c, small=false, cls="") -%}
+{%- set g = c.backglass %}
+{%- set decorative = small or cls == "glass--tile" %}
+{%- if g %}
+<figure class="glass{% if small %} glass--sm{% endif %}{% if cls %} {{ cls }}{% endif %}"{% if g.credit %} title="{{ g.credit }}"{% endif %}>
+  <img class="glass-fill" src="{{ g.src | url }}" alt="" loading="lazy" decoding="async">
+  <img class="glass-img" src="{{ g.src | url }}" alt="{% if not decorative %}Backglass of {{ c.game }}{% endif %}" loading="lazy" decoding="async">
+  {%- if g.credit and not decorative %}
+  <figcaption class="glass-credit">{{ g.credit }}</figcaption>
+  {%- endif %}
+</figure>
+{%- else %}
+<div class="glass glass--none{% if small %} glass--sm{% endif %}{% if cls %} {{ cls }}{% endif %}" aria-hidden="true"><span>{{ c.game }}</span></div>
+{%- endif %}
+{%- endmacro %}
+
+{#- The address of a colorization's page. -#}
+{% macro href(c) -%}
+{{ ('serum/colorizations/' ~ c.slug ~ '/') | url }}
+{%- endmacro %}
+
+{#- A colorization as a card (author pages, overview). `skip` leaves that author out of the credits. -#}
+{% macro work_card(c, skip=none) -%}
+{%- set links = config.extra.serum_links %}
+<article class="work-card" id="{{ c.key }}">
+  <a class="work-media" href="{{ href(c) }}" tabindex="-1" aria-hidden="true">{{ backglass(c) }}</a>
+  <div class="work-head">
+    <h3><a href="{{ href(c) }}">{{ c.game }}</a></h3>
+    <p class="work-maker">{{ c.maker }}{% if c.year %} &middot; {{ c.year }}{% endif %}</p>
+  </div>
+  <ul class="work-tags">
+    {%- if c.rom and c.rom not in ['multiple', 'none'] %}<li class="tag tag--rom" title="ROM">{{ c.rom }}</li>{% endif %}
+    {%- if c.colors %}<li class="tag">{{ c.colors }}</li>{% endif %}
+    <li class="tag tag--plain">v{{ c.version }}</li>
+  </ul>
+  {%- if c.note %}<p class="work-note">{{ c.note }}</p>{% endif %}
+  {%- set others = c.author_list | rejectattr("id", "equalto", skip) | list %}
+  {%- if others %}
+  <p class="work-credits">{% if skip %}With{% else %}By{% endif %} {% for a in others %}{{ author_link(a) }}{% if not loop.last %} {% endif %}{% endfor %}</p>
+  {%- endif %}
+  <div class="work-foot">
+    <span class="work-date">Updated <time datetime="{{ c.updated }}">{{ c.updated }}</time></span>
+    {{ download(c) }}
+  </div>
+</article>
+{%- endmacro %}
+
+{#- A colorization as a small tile linking to its page (display pages). -#}
+{% macro tile(c) -%}
+<li class="cz-tile" data-search="{{ (c.game ~ ' ' ~ c.rom ~ ' ' ~ c.maker ~ ' ' ~ c.year ~ ' ' ~ (c.author_list | map(attribute='name') | join(' ')) ~ ' ' ~ (c.author_list | map(attribute='aka') | sum(start=[]) | join(' '))) | lower }}">
+  <a href="{{ href(c) }}">
+    {{ backglass(c, cls="glass--tile") }}
+    <span class="cz-tile-body">
+      <strong>{{ c.game }}</strong>
+      <span class="cz-tile-maker">{{ c.maker }}{% if c.year %} &middot; {{ c.year }}{% endif %}{% if c.colors %} &middot; {{ c.colors }}{% endif %}</span>
+      <span class="cz-tile-by">{{ c.author_list | map(attribute='name') | join(' & ') }}</span>
+    </span>
+  </a>
+</li>
+{%- endmacro %}

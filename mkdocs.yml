@@ -17,6 +17,16 @@ theme:
 
 plugins: []
 
+# Build hooks: hooks/serum.py makes the Serum author pages from data/serum.yml.
+hooks:
+  - hooks/serum.py
+
+# Also rebuild on changes to these while running `mkdocs serve`.
+watch:
+  - theme
+  - data
+  - hooks
+
 markdown_extensions:
   - toc:
       permalink: "#"
@@ -33,6 +43,8 @@ extra:
 
   # Header navigation. Paths are relative to the site root.
   nav_links:
+    - title: Displays
+      path: displays/
     - title: Serum
       path: serum/
     - title: Distributors
@@ -42,32 +54,50 @@ extra:
     - title: About
       path: about/
 
+  # Serum pages. The colorizations and their authors are in data/serum.yml.
+  # `editor` is the PPUC Colorizing DMD editor; `profile_requests` is where the profile form on
+  # /serum/authors/edit/ sends an author's profile, as a new GitHub issue.
+  serum_links:
+    editor: https://github.com/PPUC/PPUC-Colorizing-DMD
+    editor_releases: https://github.com/PPUC/PPUC-Colorizing-DMD/releases
+    libserum: https://github.com/PPUC/libserum
+    signing: https://github.com/PPUC/colorization-signing
+    profile_requests: https://github.com/PastorL69/ppucdmdorg/issues/new
+    vpu_profile: https://vpuniverse.com/profile/
+    vpu_file: https://vpuniverse.com/files/file/
+
   # PPUC/DMD variants. `id` is what distributors list under `variants`.
   # `src` (optional) is a ZeDMD-style .raw frame (24-bit RGB, width x height x 3 bytes) shown on the
   # variant's simulated display instead of the "PPUC/DMD WxH" text.
   # `photos` (optional) are front pictures of the display with its start-up logo, in
   # theme/assets/img/lineup/, shown on the home page line-up card instead of the simulated display. With
   # more than one, the card fades from one to the next, starting with the first.
+  # `summary` is the introduction on the display's own page, /displays/<id>/. That page also lists the
+  # distributors offering it and the Serum colorizations made for it (`displays:` in data/serum.yml).
   variants:
     - id: 128x16
       width: 128
       height: 16
+      summary: The low, wide display of the early Data East dot matrix machines, such as Star Trek 25th Anniversary.
       photos:
         - assets/img/lineup/128x16.webp
     - id: 128x32
       width: 128
       height: 32
+      summary: The classic pinball dot matrix display, in most machines with a DMD from the early nineties on.
       photos:
         - assets/img/lineup/128x32-ppucdmd.webp
     - id: 192x64
       width: 192
       height: 64
       src: assets/dmd/ppucdmd-192x64.raw
+      summary: The large display of a few Sega machines from the mid-nineties, such as Mary Shelley's Frankenstein.
       photos:
         - assets/img/lineup/192x64-ppucdmd.webp
     - id: 256x64
       width: 256
       height: 64
+      summary: Twice the resolution of 128x32 in both directions. It shows 128x32 games scaled up, and the HD colorizations made at 256x64 in full detail.
       photos:
         - assets/img/lineup/256x64.webp
 

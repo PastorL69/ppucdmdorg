@@ -1,0 +1,62 @@
+{#- Shared pieces of the display pages. Import with: {% import "partials/displays.html" as displays with context %} -#}
+
+{#- The front picture of a display (photos crossfade, see lineup-photos.js), or its simulated screen. -#}
+{% macro picture(v) -%}
+{%- if v.photos %}
+<div class="variant-photo">
+  {%- for p in v.photos %}
+  <img{% if loop.first %} class="is-active"{% endif %} src="{{ p | url }}" alt="{% if loop.first %}{{ v.width }}&times;{{ v.height }} display showing its start-up logo{% endif %}" loading="lazy">
+  {%- endfor %}
+</div>
+{%- else %}
+<div class="screen">
+  <canvas class="dmd-canvas" data-w="{{ v.width }}" data-h="{{ v.height }}"{% if v.src %} data-src="{{ v.src | url }}"{% endif %}
+          style="aspect-ratio: {{ v.width }} / {{ v.height }}"
+          role="img" aria-label="Simulated {{ v.width }} by {{ v.height }} dot matrix display"></canvas>
+</div>
+{%- endif %}
+{%- endmacro %}
+
+{#- The distributors offering a display, as logo badges. -#}
+{% macro sellers(v) -%}
+<ul class="seller-logos">
+  {%- for d in config.extra.distributors if v.id in d.variants %}
+  <li>
+    <a class="seller-logo" href="{{ ('distributors/#' ~ d.id) | url }}" style="background: {{ d.logo_bg }}" title="{{ d.name }} ({{ d.region }})">
+      <img src="{{ d.logo | url }}" alt="{{ d.name }}" loading="lazy">
+    </a>
+  </li>
+  {%- else %}
+  <li class="seller-none">Coming soon</li>
+  {%- endfor %}
+</ul>
+{%- endmacro %}
+
+{#- A display as a card of the line-up, linking to its page. -#}
+{% macro card(v) -%}
+{%- set href = ('displays/' ~ v.id ~ '/') | url %}
+{%- set n = (v.colorizations or []) | length %}
+<article class="variant-card" id="variant-{{ v.id }}">
+  <a class="variant-media" href="{{ href }}" tabindex="-1" aria-hidden="true">{{ picture(v) }}</a>
+  <div class="variant-body">
+    <h3 class="variant-name"><a href="{{ href }}">DMD <span>{{ v.width }}&times;{{ v.height }}</span></a></h3>
+    <div class="variant-sellers">
+      <span class="label">Available at</span>
+      {{ sellers(v) }}
+    </div>
+    <a class="variant-more" href="{{ href }}">
+      <span><strong>{{ n }}</strong> Serum {{ 'colorization' if n == 1 else 'colorizations' }}</span>
+      <span class="variant-more-go">See the display <span aria-hidden="true">&rarr;</span></span>
+    </a>
+  </div>
+</article>
+{%- endmacro %}
+
+{#- Links to the pages of the given displays (ids), as chips. -#}
+{% macro chips(ids) -%}
+<ul class="chips chips--links">
+  {%- for v in config.extra.variants if v.id in ids %}
+  <li><a class="chip" href="{{ ('displays/' ~ v.id ~ '/') | url }}">{{ v.width }}&times;{{ v.height }}</a></li>
+  {%- endfor %}
+</ul>
+{%- endmacro %}

@@ -9,6 +9,9 @@
  * With data-src="frame.raw" the display shows that image instead: a ZeDMD-style .raw frame (24-bit RGB,
  * row by row, width x height x 3 bytes, no header), one dot per pixel in the pixel's own colour.
  * If the frame cannot be loaded, the parent element gets the class "dmd-failed".
+ *
+ * With data-tint="#ff6a00" as well, the frame is shown the way an original single-colour display would:
+ * every pixel's brightness in 16 shades of that one colour.
  */
 (function () {
   "use strict";
@@ -67,8 +70,23 @@
         for (var y = 0; y < Math.min(st.H, srcH); y++) {
           px.set(bytes.subarray((top + y) * rowBytes, (top + y + 1) * rowBytes), y * rowBytes);
         }
+        if (st.tint) tint(px, st.tint);
         st.px = px;
       });
+  }
+
+  // Single-colour display: brightness in 16 shades of one colour.
+  function tint(px, hex) {
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+    if (!m) return;
+    var tr = parseInt(m[1], 16), tg = parseInt(m[2], 16), tb = parseInt(m[3], 16);
+    for (var i = 0; i < px.length; i += 3) {
+      var lum = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255;
+      var level = Math.round(Math.min(1, lum * 1.6) * 15) / 15;   // lift: dark artwork still shows
+      px[i] = Math.round(tr * level);
+      px[i + 1] = Math.round(tg * level);
+      px[i + 2] = Math.round(tb * level);
+    }
   }
 
   // Draws the complete lit panel: light spilling between the dots, then one path per dot colour.
@@ -322,7 +340,7 @@
   canvases.forEach(function (c) {
     var W = parseInt(c.getAttribute("data-w"), 10);
     var H = parseInt(c.getAttribute("data-h"), 10);
-    var st = c._dmd = { W: W, H: H, src: c.getAttribute("data-src"), progress: animate ? 0 : 1 };
+    var st = c._dmd = { W: W, H: H, src: c.getAttribute("data-src"), tint: c.getAttribute("data-tint"), progress: animate ? 0 : 1 };
     render(c);
     if (st.src) {
       loadRaw(st)

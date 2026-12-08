@@ -10,7 +10,12 @@ selling the displays.
 | URL | Page |
 | --- | --- |
 | `/` | Home: hero, specifications and the display line-up (`pages/index.md`, `theme/home.html`) |
-| `/serum/` | Serum (`pages/serum.md`) |
+| `/displays/` | The display line-up (`pages/displays/index.md`, `theme/displays.html`) |
+| `/displays/<id>/` | One display: where to get it and its colorizations (generated, `theme/display.html`) |
+| `/serum/` | Serum (`pages/serum/index.md`, `theme/serum.html`) |
+| `/serum/colorizations/` | All colorizations (`pages/serum/colorizations.md`, `theme/serum-list.html`) |
+| `/serum/colorizations/<slug>/` | One colorization with its screenshots (generated, `theme/serum-colorization.html`) |
+| `/serum/authors/`, `/serum/authors/<id>/` | Colorization authors and their profiles (generated, `theme/serum-author*.html`) |
 | `/about/` | About (`pages/about.md`) |
 | `/distributors/` | Distributors (`pages/distributors.md`, `theme/distributors.html`) |
 | `/firmware/` | Docs: firmware & updates, with `rev3/` and `legacy/` guides (`pages/firmware/`, `theme/firmware.html`) |
@@ -26,6 +31,11 @@ Markdown files in `pages/`. The display variants, the distributors and the heade
 `mkdocs.yml` under `extra:`, so adding a distributor or a display size only needs a change there.
 Distributor logos go into `theme/assets/img/distributors/`, dot matrix frames (`.raw`) into
 `theme/assets/dmd/`.
+
+The Serum colorizations and their authors are in `data/serum.yml`; `hooks/serum.py` reads it and generates
+the author, colorization and display pages. A colorization's backglass picture is
+`theme/assets/img/serum/backglass/<name>.webp` (sources in `data/backglass.yml`), its screenshots are
+`theme/assets/img/serum/shots/<slug>/*.webp`, and `displays:` says which displays it is made for.
 
 `source/` holds working files for the artwork (photos, cutouts) and is not part of the built site.
 

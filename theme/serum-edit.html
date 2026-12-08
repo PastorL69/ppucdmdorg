@@ -1,0 +1,155 @@
+{% extends "main.html" %}
+{% import "partials/serum.html" as serum with context %}
+
+{#- The profile form: the author fills it in with a live preview, then sends it as a GitHub issue (or
+    copies the YAML). Nothing is stored or sent by this page itself. #}
+{% block content %}
+{%- set s = config.extra.serum %}
+{%- set links = config.extra.serum_links %}
+<div class="wrap page serum-page">
+  <header class="page-head">
+    <p class="kicker">{{ page.meta.kicker or 'Serum' }}</p>
+    <h1>{{ page.title }}</h1>
+    <div class="page-lead">{{ page.content }}</div>
+  </header>
+  {{ serum.subnav('edit') }}
+
+  <noscript><p class="soon">This form needs JavaScript. You can also send your profile details as a <a href="{{ links.profile_requests }}">GitHub issue</a>.</p></noscript>
+
+  <div class="edit-layout" data-serum-edit hidden>
+    <form class="edit-form" autocomplete="off">
+      <fieldset>
+        <legend>Who you are</legend>
+        <label class="field">
+          <span class="label">Your profile</span>
+          <select name="id">
+            <option value="">I'm new here</option>
+            {%- for a in s.authors %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">Name on the site</span>
+          <input name="name" maxlength="32" required>
+        </label>
+        <label class="field">
+          <span class="label">Also known as <small>(optional, separate with commas)</small></span>
+          <input name="aka" maxlength="80">
+        </label>
+        <label class="field">
+          <span class="label">About you <small>(optional, up to 300 characters)</small></span>
+          <textarea name="bio" rows="3" maxlength="300"></textarea>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Avatar</legend>
+        <div class="picker picker--avatar" role="radiogroup" aria-label="Avatar">
+          {%- for p in s.avatar_presets %}
+          <label class="pick" title="{{ p | capitalize }}">
+            <input type="radio" name="avatar" value="{{ p }}"{% if loop.first %} checked{% endif %}>
+            <span class="dmd-avatar dmd-avatar--md" data-preset="{{ p }}">{{ serum_preset(p, 'var(--accent)', 'AB') }}</span>
+          </label>
+          {%- endfor %}
+        </div>
+        <p class="field-hint">Want your own picture instead? Attach it to the GitHub issue (square, at least 256&times;256).</p>
+
+        <span class="label">Colour</span>
+        <div class="picker picker--color" role="radiogroup" aria-label="Colour">
+          {%- for c in s.colors %}
+          <label class="pick pick--swatch" style="--swatch: {{ c }}">
+            <input type="radio" name="color" value="{{ c }}"{% if loop.first %} checked{% endif %}>
+            <span class="swatch"></span>
+          </label>
+          {%- endfor %}
+          <label class="pick pick--custom" title="Any colour">
+            <input type="radio" name="color" value="custom">
+            <input type="color" name="custom_color" value="#3ee8ff" aria-label="Your own colour">
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Banner</legend>
+        <div class="picker picker--bg" role="radiogroup" aria-label="Banner">
+          {%- for b in s.backgrounds %}
+          <label class="pick pick--bg" title="{{ b | capitalize }}">
+            <input type="radio" name="background" value="{{ b }}"{% if loop.first %} checked{% endif %}>
+            <span class="serum-bg serum-bg--{{ b }}"></span>
+            <small>{{ b | capitalize }}</small>
+          </label>
+          {%- endfor %}
+        </div>
+        <p class="field-hint">Or attach a banner picture of your own to the issue (wide, at least 1600&times;400).</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Links</legend>
+        <label class="field">
+          <span class="label">Donation link <small>(PayPal, Ko-fi, Buy Me a Coffee, ...)</small></span>
+          <input name="donate" type="url" placeholder="https://" inputmode="url">
+        </label>
+        <label class="field">
+          <span class="label">Website</span>
+          <input name="website" type="url" placeholder="https://" inputmode="url">
+        </label>
+        <label class="field">
+          <span class="label">GitHub login <small>(the account of your signing certificate)</small></span>
+          <input name="github" maxlength="39" pattern="[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})" placeholder="your-login">
+        </label>
+        <label class="field">
+          <span class="label">VPUniverse profile</span>
+          <input name="vpu" placeholder="https://vpuniverse.com/profile/...">
+        </label>
+      </fieldset>
+    </form>
+
+    <div class="edit-side">
+      <div class="edit-preview" aria-live="polite">
+        <p class="label">Preview</p>
+        <div class="preview-card" data-preview>
+          <div class="preview-banner serum-bg serum-bg--hex" data-preview-banner></div>
+          <span class="dmd-avatar dmd-avatar--lg" data-preview-avatar></span>
+          <p class="preview-name" data-preview-name>Your name</p>
+          <p class="preview-aka" data-preview-aka hidden></p>
+          <p class="preview-bio" data-preview-bio hidden></p>
+          <span class="btn btn--primary btn--sm" data-preview-donate hidden>Support</span>
+        </div>
+      </div>
+
+      <div class="edit-send">
+        <p class="label">Send it in</p>
+        <p class="field-hint">Opens a new issue on GitHub with your profile filled in (you need a GitHub account). We put it online after a quick check.</p>
+        <a class="btn btn--primary btn--block" href="{{ links.profile_requests }}" rel="noopener" target="_blank" data-send>Send on GitHub</a>
+        <details class="edit-yaml">
+          <summary>No GitHub account? Copy your profile</summary>
+          <p class="field-hint">Send this text to us on <a href="{{ config.extra.discord }}">Discord</a>.</p>
+          <textarea readonly rows="12" data-yaml></textarea>
+          <button type="button" class="btn btn--sm" data-copy>Copy</button>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+
+{#- Data for serum-edit.js: the authors as they are now, and the avatar bitmaps. #}
+{%- set authors_json = [] %}
+{%- for a in s.authors %}
+{%- set _ = authors_json.append({
+  'id': a.id, 'name': a.name, 'aka': a.aka, 'bio': a.bio or '',
+  'avatar': a.avatar.preset or 'initials', 'color': a.color,
+  'background': a.background.preset or 'hex',
+  'donate': a.donate or '', 'website': a.website or '', 'github': a.github or '', 'vpu': a.vpu or ''
+}) %}
+{%- endfor %}
+<script type="application/json" id="serum-edit-data">{{ {
+  'authors': authors_json,
+  'bitmaps': s.avatar_bitmaps,
+  'font': s.font,
+  'requestUrl': links.profile_requests,
+  'vpuProfile': links.vpu_profile
+} | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ 'assets/js/serum-edit.js' | url }}" defer></script>
+{% endblock %}
