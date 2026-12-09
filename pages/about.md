@@ -10,14 +10,18 @@ lead: "It started in 2023 with one goal: get Serum running on real pinball machi
 # white; without one, a profile silhouette is shown.
 intro_title: The project
 people:
-  - name: Jan Vos
-    photo: img/about/jan.webp
-    role: PPUC/DMD · Product
-    text: PCB design, testing, dmdreader development and Serum author of 6 titles.
-  - name: Markus Kalkbrenner
+  - name: Markus
     photo: img/about/markus.webp
-    role: PPUC · Founder
+    role: Founder
     text: Started the PPUC project. Maintains ZeDMD, libserum, dmdreader and a lot more.
+  - name: Jan
+    photo: img/about/jan.webp
+    role: Product
+    text: Runs Jan's Pinball Mods. PCB design, testing, dmdreader development and Serum author.
+  - name: Andrew
+    photo: img/about/andrew.webp
+    role: Product
+    text: Runs Retrocity. Full system testing, research, signal dumping and avid DMD lover.
 
 # How the open-source PPUC project and the PPUC/DMD product relate: two cards side by side.
 relation_title: Open source and the product
@@ -25,7 +29,7 @@ relation:
   - kicker: The open-source project
     text: PPUC, the Pinball Power-Up Controller project, is an open-source hobby and DIY project started by Markus Kalkbrenner. It maintains ZeDMD, libserum and dmdreader, the libraries PPUC/DMD is built on, but also software to drive real pinball machines with custom hardware.
   - kicker: The product
-    text: PPUC/DMD as a product is driven by Jan. At the time of writing displays are only sold by Jan's Pinball Mods and Retrocity, guaranteeing proper support. As soon as PPUC/DMD is well established, the hardware design will be open-sourced, together with a free downloadable image.
+    text: PPUC/DMD as a product is driven by Jan and Andrew. At the time of writing displays are only sold by Jan's Pinball Mods and Retrocity, guaranteeing proper support. As soon as PPUC/DMD is well established, the hardware design will be open-sourced, together with a free downloadable image.
 
 # The key moments: a date bar with one large panel per moment. `image` is a photo in pages/img/story/
 # (4:3, cropped to fit) or any picture of the site; `fit: contain` shows the whole picture instead, for

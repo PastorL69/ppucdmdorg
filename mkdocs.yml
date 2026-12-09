@@ -17,9 +17,11 @@ theme:
 
 plugins: []
 
-# Build hooks: hooks/serum.py makes the Serum author pages from data/serum.yml.
+# Build hooks: hooks/serum.py makes the Serum author pages from data/serum.yml; hooks/anchors.py tells
+# the link check about anchors that templates add (the distributor cards).
 hooks:
   - hooks/serum.py
+  - hooks/anchors.py
 
 # Also rebuild on changes to these while running `mkdocs serve`.
 watch:
