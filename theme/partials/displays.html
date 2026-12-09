@@ -17,21 +17,6 @@
 {%- endif %}
 {%- endmacro %}
 
-{#- The distributors offering a display, as logo badges. -#}
-{% macro sellers(v) -%}
-<ul class="seller-logos">
-  {%- for d in config.extra.distributors if v.id in d.variants %}
-  <li>
-    <a class="seller-logo" href="{{ ('distributors/#' ~ d.id) | url }}" style="background: {{ d.logo_bg }}" title="{{ d.name }} ({{ d.region }})">
-      <img src="{{ d.logo | url }}" alt="{{ d.name }}" loading="lazy">
-    </a>
-  </li>
-  {%- else %}
-  <li class="seller-none">Coming soon</li>
-  {%- endfor %}
-</ul>
-{%- endmacro %}
-
 {#- A display as a card of the line-up, linking to its page. -#}
 {% macro card(v) -%}
 {%- set href = ('displays/' ~ v.id ~ '/') | url %}
@@ -40,10 +25,6 @@
   <a class="variant-media" href="{{ href }}" tabindex="-1" aria-hidden="true">{{ picture(v) }}</a>
   <div class="variant-body">
     <h3 class="variant-name"><a href="{{ href }}">DMD <span>{{ v.width }}&times;{{ v.height }}</span></a></h3>
-    <div class="variant-sellers">
-      <span class="label">Available at</span>
-      {{ sellers(v) }}
-    </div>
     <a class="variant-more" href="{{ href }}">
       <span><strong>{{ n }}</strong> Serum {{ 'colorization' if n == 1 else 'colorizations' }}</span>
       <span class="variant-more-go">See the display <span aria-hidden="true">&rarr;</span></span>

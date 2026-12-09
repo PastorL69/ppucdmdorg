@@ -11,7 +11,7 @@ selling the displays.
 | --- | --- |
 | `/` | Home: hero, specifications and the display line-up (`pages/index.md`, `theme/home.html`) |
 | `/displays/` | The display line-up (`pages/displays/index.md`, `theme/displays.html`) |
-| `/displays/<id>/` | One display: where to get it and its colorizations (generated, `theme/display.html`) |
+| `/displays/<id>/` | One display: where to buy it and its colorizations (generated, `theme/display.html`) |
 | `/serum/` | Serum (`pages/serum/index.md`, `theme/serum.html`) |
 | `/serum/colorizations/` | All colorizations (`pages/serum/colorizations.md`, `theme/serum-list.html`) |
 | `/serum/colorizations/<slug>/` | One colorization with its screenshots (generated, `theme/serum-colorization.html`) |

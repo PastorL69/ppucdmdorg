@@ -47,8 +47,6 @@ extra:
       path: displays/
     - title: Serum
       path: serum/
-    - title: Distributors
-      path: distributors/
     - title: Docs
       path: firmware/
     - title: About
@@ -72,8 +70,11 @@ extra:
   # `photos` (optional) are front pictures of the display with its start-up logo, in
   # theme/assets/img/lineup/, shown on the home page line-up card instead of the simulated display. With
   # more than one, the card fades from one to the next, starting with the first.
+  # `gallery` (optional) are more pictures for the display's own page, shown as thumbnails below the first
+  # photo: other fronts (theme/assets/img/lineup/front/) and the backs of the boards (lineup/back/).
+  # `side` is front or back, `brand` the name that board is sold under.
   # `summary` is the introduction on the display's own page, /displays/<id>/. That page also lists the
-  # distributors offering it and the Serum colorizations made for it (`displays:` in data/serum.yml).
+  # Serum colorizations made for it (`displays:` in data/serum.yml).
   variants:
     - id: 128x16
       width: 128
@@ -81,12 +82,18 @@ extra:
       summary: The low, wide display of the early Data East dot matrix machines, such as Star Trek 25th Anniversary.
       photos:
         - assets/img/lineup/128x16.webp
+      gallery:
+        - { src: assets/img/lineup/back/128x16.webp, side: back, brand: RetroDMD }
     - id: 128x32
       width: 128
       height: 32
       summary: The classic pinball dot matrix display, in most machines with a DMD from the early nineties on.
       photos:
         - assets/img/lineup/128x32-ppucdmd.webp
+      gallery:
+        - { src: assets/img/lineup/back/128x32-ppucdmd.webp, side: back, brand: PPUC/DMD }
+        - { src: assets/img/lineup/front/128x32-retrodmd.webp, side: front, brand: RetroDMD }
+        - { src: assets/img/lineup/back/128x32-retrodmd.webp, side: back, brand: RetroDMD }
     - id: 192x64
       width: 192
       height: 64
@@ -94,12 +101,18 @@ extra:
       summary: The large display of a few Sega machines from the mid-nineties, such as Mary Shelley's Frankenstein.
       photos:
         - assets/img/lineup/192x64-ppucdmd.webp
+      gallery:
+        - { src: assets/img/lineup/back/192x64-ppucdmd.webp, side: back, brand: PPUC/DMD }
+        - { src: assets/img/lineup/front/192x64-retrodmd.webp, side: front, brand: RetroDMD }
+        - { src: assets/img/lineup/back/192x64-retrodmd.webp, side: back, brand: RetroDMD }
     - id: 256x64
       width: 256
       height: 64
       summary: Twice the resolution of 128x32 in both directions. It shows 128x32 games scaled up, and the HD colorizations made at 256x64 in full detail.
       photos:
         - assets/img/lineup/256x64.webp
+      gallery:
+        - { src: assets/img/lineup/back/256x64.webp, side: back, brand: RetroDMD }
 
   # Certified distributors. Logos live in theme/assets/img/distributors/.
   # `logo_bg` is the panel colour behind the logo, so each logo sits on its own background.
