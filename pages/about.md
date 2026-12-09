@@ -29,7 +29,7 @@ relation:
   - kicker: The open-source project
     text: PPUC, the Pinball Power-Up Controller project, is an open-source hobby and DIY project started by Markus Kalkbrenner. It maintains ZeDMD, libserum and dmdreader, the libraries PPUC/DMD is built on, but also software to drive real pinball machines with custom hardware.
   - kicker: The product
-    text: PPUC/DMD as a product is driven by Jan and Andrew. At the time of writing displays are only sold by Jan's Pinball Mods and Retrocity, guaranteeing proper support. As soon as PPUC/DMD is well established, the hardware design will be open-sourced, together with a free downloadable image.
+    text: PPUC/DMD as a product is driven by Jan and Andrew. At the time of writing displays are only sold by them, guaranteeing proper support. As soon as PPUC/DMD is well established, the hardware design will be open-sourced, together with a free downloadable image.
 
 # The key moments: a date bar with one large panel per moment. `image` is a photo in pages/img/story/
 # (4:3, cropped to fit) or any picture of the site; `fit: contain` shows the whole picture instead, for
@@ -80,7 +80,7 @@ moments:
     fit: contain
 ---
 PPUC/DMD is a full-colour replacement dot matrix display for real pinball machines. Even without
-colorizations it works as a regular LED display on a wide range of DMD systems: WPC & WPC95, Data East, Sega,
+colorizations it works as a regular display on a wide range of DMD systems: WPC & WPC95, Data East, Sega,
 Stern Whitestar, SAM, SPIKE 1, Capcom, Gottlieb/Premier, Alvin G. & Co, Homepin, Spinball, Sleic/Petaco and
 Dotmation. The display also works in a
 virtual pinball environment over USB, leveraging [ZeDMD](https://github.com/PPUC/ZeDMD).

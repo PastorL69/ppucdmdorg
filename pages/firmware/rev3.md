@@ -23,5 +23,9 @@ Suggested outline. Every "## heading" automatically shows up in the "On this pag
 ## Get the firmware
 ## Flash the firmware
 ## Install or update a colorization
+## Use with virtual pinball
 ## Something not working?
+
+pages/serum/index.md links to the colorization and virtual pinball steps: once those sections exist,
+point its links at #install-or-update-a-colorization and #use-with-virtual-pinball.
 -->

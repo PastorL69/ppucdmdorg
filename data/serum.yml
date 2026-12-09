@@ -28,14 +28,14 @@ authors:
   - id: boroka
     name: Boroka
     vpu: 56302-boroka
-    avatar: ghost
+    avatar: { image: assets/img/authors/boroka.webp }
     color: "#a66bff"
     background: neon
 
   - id: davadruix
     name: Davadruix
     vpu: 22190-davadruix
-    avatar: star
+    avatar: { image: assets/img/authors/davadruix.webp }
     color: "#ffe31a"
     background: ocean
 
@@ -43,21 +43,21 @@ authors:
     name: Dtatane
     vpu: 30013-dtatane
     bio: Also made the video tutorials for the ColorizingDMD editor.
-    avatar: initials
+    avatar: { image: assets/img/authors/dtatane.webp }
     color: "#ff8a1c"
     background: amber
 
   - id: ebor
     name: Ebor
     vpu: 29168-ebor
-    avatar: ball
+    avatar: { image: assets/img/authors/ebor.webp }
     color: "#3ee8ff"
     background: plasma
 
   - id: enthusiast
     name: Enthusiast
     vpu: 62357-enthusiast
-    avatar: rocket
+    avatar: { image: assets/img/authors/enthusiast.webp }
     color: "#5dffb0"
     background: matrix
 
@@ -65,7 +65,7 @@ authors:
     name: Flarben
     aka: [Flab]
     vpu: 40536-flarben
-    avatar: bolt
+    avatar: { image: assets/img/authors/flarben.webp }
     color: "#ffe31a"
     background: lava
 
@@ -73,7 +73,7 @@ authors:
     name: FrankRT
     aka: [FrankT]
     vpu: 2201-frankrt
-    avatar: skull
+    avatar: { image: assets/img/authors/frankrt.webp }
     color: "#5dffb0"
     background: neon
 
@@ -87,7 +87,7 @@ authors:
   - id: kraken
     name: Kraken
     vpu: 35517-kraken
-    avatar: crown
+    avatar: { image: assets/img/authors/kraken.webp }
     color: "#ff4b4b"
     background: lava
 
@@ -102,20 +102,14 @@ authors:
     name: Pastor
     aka: [PastorLUL]
     vpu: 42770-pastorlul
-    avatar: flipper
+    avatar: { image: assets/img/authors/pastor.webp }
     color: "#ff3fa4"
     background: plasma
-
-  - id: peskopat
-    name: Peskopat
-    avatar: initials
-    color: "#ffe31a"
-    background: hex
 
   - id: syniztah
     name: Syniztah
     vpu: 56032-syniztah
-    avatar: heart
+    avatar: { image: assets/img/authors/syniztah.webp }
     color: "#ff3fa4"
     background: sunset
 
@@ -189,11 +183,8 @@ colorizations:
   - { game: Attack from Mars, maker: Bally, year: 1995, rom: afm_113b, authors: [kraken], version: "2.0", updated: 2024-12-30, vpu: 19896-attack-from-mars-serum-colorization }
   - { game: Back to the Future, maker: Data East, year: 1990, rom: bttf_a27, authors: [enthusiast], version: "1.0.0", updated: 2024-12-23, vpu: 22781-back-to-the-future-pinball-serum-colorization }
   - { game: GoldenEye, maker: Sega, year: 1996, rom: gldneye, authors: [kraken], version: "1.0.0", updated: 2024-12-12, vpu: 22636-goldeneye-serum-colorization }
-  - { game: Creature from the Black Lagoon, maker: Bally, year: 1992, rom: cftbl_l4, slug: creature-from-the-black-lagoon-bw, authors: [ebor], version: "1.0.0", updated: 2024-11-09, colors: B&W DMD, note: For black-and-white displays, vpu: 22193-creature-from-the-black-lagoon-bally-1992-bw-dmd-serum-v2-format }
   - { game: Breakshot, maker: Capcom, year: 1996, rom: bsv103, authors: [kraken], version: "1.01", updated: 2024-10-03, vpu: 20470-breakshot-serum-colorization }
-  - { game: Ghostbusters, maker: Stern, year: 2016, rom: spagb_100, slug: ghostbusters-64-colors, authors: [flarben], version: "1.0.0", updated: 2024-07-23, colors: 64 colors, vpu: 21059-ghostbusters-stern-2016-serum-64-colors }
   - { game: Playboy, maker: Stern, year: 2002, rom: playboys, authors: [boroka], version: "1.0.1", updated: 2024-04-03, vpu: 19326-playboy-stern-2002-serum-colorization }
   - { game: Grease, maker: Original, year: 2023, rom: elvis, authors: [boroka], version: "1.0.0", updated: 2023-12-30, note: Elvis re-imagining, vpu: 17835-grease-original-2023-serum-colorization-elvis-re-imagining }
   - { game: Elvis, maker: Stern, year: 2004, rom: elvis, authors: [boroka], version: "1.0.1", updated: 2023-12-30, vpu: 16587-elvis-stern-2004-serum-colorization }
   - { game: Cue Ball Wizard, maker: Gottlieb, year: 1992, rom: cueball, authors: [kraken], version: "1.0.0", updated: 2023-08-05, colors: 64 colors, vpu: 13580-cue-ball-wizard-gottlieb-1992-dmd-64-colors-serum-colorization }
-  - { game: "TRON: Legacy", maker: Stern, year: 2011, rom: trn_174h, slug: tron-legacy-64-colors, authors: [ebor, peskopat], version: "2.2", updated: 2023-05-22, colors: 64 colors, vpu: 14216-tron-legacy-stern-2011-dmd-64-colors-serum-format-v22-final }
