@@ -61,12 +61,12 @@
       <h2 id="shots-title" class="section-title section-title--sm">Screenshots</h2>
       {%- if vpu %}<a class="more-link" href="{{ vpu }}" rel="noopener">More on VPUniverse &rarr;</a>{% endif %}
     </div>
-    <ul class="shot-grid" data-shots>
+    <ul class="shot-grid">
       {%- for p in c.shots %}
       <li>
-        <a class="shot" href="{{ p.src | url }}" data-shot>
+        <div class="shot">
           <img src="{{ p.src | url }}" alt="Screenshot {{ loop.index }} of the {{ c.game }} colorization"{% if p.width %} width="{{ p.width }}" height="{{ p.height }}"{% endif %} loading="lazy" decoding="async">
-        </a>
+        </div>
       </li>
       {%- endfor %}
     </ul>
@@ -106,16 +106,4 @@
   {%- endif %}
 </div>
 
-{#- The screenshot viewer (serum-shots.js). #}
-<dialog class="shot-viewer" data-shot-viewer aria-label="Screenshot">
-  <img alt="">
-  <button type="button" class="shot-viewer-btn shot-viewer-prev" data-shot-prev aria-label="Previous screenshot">&larr;</button>
-  <button type="button" class="shot-viewer-btn shot-viewer-next" data-shot-next aria-label="Next screenshot">&rarr;</button>
-  <button type="button" class="shot-viewer-btn shot-viewer-close" data-shot-close aria-label="Close">&times;</button>
-  <p class="shot-viewer-count" data-shot-count></p>
-</dialog>
-{% endblock %}
-
-{% block scripts %}
-<script src="{{ 'assets/js/serum-shots.js' | url }}" defer></script>
 {% endblock %}

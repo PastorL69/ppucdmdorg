@@ -6,54 +6,59 @@
 {%- set s = config.extra.serum %}
 {%- set links = config.extra.serum_links %}
 {%- set a = s.by_id[page.meta.author] %}
-<div class="author-page" style="--accent: {{ a.color }}">
-  <div class="author-banner {{ serum.bg_class(a) }}" style="{{ serum.bg_style(a) }}"></div>
-  <div class="wrap author-wrap">
-    <a class="crumb" href="{{ 'serum/authors/' | url }}">&larr; All authors</a>
-    <header class="author-head">
-      {{ serum.avatar(a, "xl") }}
-      <div class="author-id">
-        <p class="kicker">Colorization author</p>
-        <h1>{{ a.name }}</h1>
-        {%- if a.aka %}<p class="author-aka">Also known as {{ a.aka | join(', ') }}</p>{% endif %}
-        <ul class="author-facts">
-          <li><strong>{{ a.works | length }}</strong> {{ 'colorization' if a.works | length == 1 else 'colorizations' }}</li>
-          {%- if a.latest %}<li>Latest update <time datetime="{{ a.latest }}">{{ a.latest }}</time></li>{% endif %}
-          {%- if a.signs %}<li><span class="badge badge--signed" title="Signs their colorizations with a PPUC certificate">Signs files</span></li>{% endif %}
-        </ul>
-      </div>
-    </header>
+<div class="wrap page author-page" style="--accent: {{ a.color }}">
+  <a class="crumb" href="{{ 'serum/authors/' | url }}">&larr; All authors</a>
 
-    {%- if a.bio %}<p class="author-bio">{{ a.bio }}</p>{% endif %}
-
-    <div class="author-actions">
-      {%- if a.donate %}
-      <a class="btn btn--primary" href="{{ a.donate }}" rel="noopener">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.3h2c.7-1.2 2.2-2.3 4.3-2.3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
-        Support {{ a.name }}
-      </a>
+  {#- The profile card: the banner on top, the avatar overlapping its bottom edge, then the name,
+      facts, bio, links and the author's colorizations. #}
+  <section class="profile-card">
+    <div class="author-banner {{ serum.bg_class(a) }}" style="{{ serum.bg_style(a) }}"></div>
+    <div class="profile-body">
+      <header class="author-head">
+        {{ serum.avatar(a, "xl") }}
+        <div class="author-id">
+          <p class="kicker">Colorization author</p>
+          <h1>{{ a.name }}</h1>
+          {%- if a.aka %}<p class="author-aka">Also known as {{ a.aka | join(', ') }}</p>{% endif %}
+          <ul class="author-facts">
+            <li><strong>{{ a.works | length }}</strong> {{ 'colorization' if a.works | length == 1 else 'colorizations' }}</li>
+            {%- if a.latest %}<li>Latest update <time datetime="{{ a.latest }}">{{ a.latest }}</time></li>{% endif %}
+            {%- if a.signs %}<li><span class="badge badge--signed" title="Signs their colorizations with a PPUC certificate">Signs files</span></li>{% endif %}
+          </ul>
+        </div>
+        <div class="author-actions">
+          {%- if a.donate %}
+          <a class="btn btn--primary" href="{{ a.donate }}" rel="noopener">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.3h2c.7-1.2 2.2-2.3 4.3-2.3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+            Support {{ a.name }}
+          </a>
+          {%- endif %}
+          {%- if a.website %}<a class="btn" href="{{ a.website }}" rel="noopener">Website</a>{% endif %}
+          {%- if a.github %}<a class="btn" href="https://github.com/{{ a.github }}" rel="noopener">GitHub</a>{% endif %}
+          {%- if a.vpu %}<a class="btn" href="{{ links.vpu_profile ~ a.vpu ~ '/' }}" rel="noopener">VPUniverse</a>{% endif %}
+        </div>
+      </header>
+      {%- if a.bio %}
+      <p class="author-bio">{{ a.bio }}</p>
       {%- endif %}
-      {%- if a.website %}<a class="btn" href="{{ a.website }}" rel="noopener">Website</a>{% endif %}
-      {%- if a.github %}<a class="btn" href="https://github.com/{{ a.github }}" rel="noopener">GitHub</a>{% endif %}
-      {%- if a.vpu %}<a class="btn" href="{{ links.vpu_profile ~ a.vpu ~ '/' }}" rel="noopener">VPUniverse</a>{% endif %}
+
+      <section class="profile-works" aria-labelledby="works-title">
+        <div class="section-row">
+          <h2 id="works-title" class="section-title section-title--sm">Colorizations by {{ a.name }}</h2>
+          <a class="more-link" href="{{ 'serum/colorizations/' | url }}?author={{ a.id }}">In the full list &rarr;</a>
+        </div>
+        <div class="work-grid">
+          {%- for c in a.works %}
+          {{ serum.work_card(c, skip=a.id) }}
+          {%- endfor %}
+        </div>
+      </section>
     </div>
+  </section>
 
-    <section class="serum-section" aria-labelledby="works-title">
-      <div class="section-row">
-        <h2 id="works-title" class="section-title section-title--sm">Colorizations by {{ a.name }}</h2>
-        <a class="more-link" href="{{ 'serum/colorizations/' | url }}?author={{ a.id }}">In the full list &rarr;</a>
-      </div>
-      <div class="work-grid">
-        {%- for c in a.works %}
-        {{ serum.work_card(c, skip=a.id) }}
-        {%- endfor %}
-      </div>
-    </section>
-
-    <aside class="author-claim">
-      <p><strong>Is this you?</strong> Choose your own avatar and banner, add a donation link and a few words about yourself.</p>
-      <a class="btn btn--sm" href="{{ 'serum/authors/edit/' | url }}?author={{ a.id }}">Edit this profile</a>
-    </aside>
-  </div>
+  <aside class="author-claim">
+    <p><strong>Is this you?</strong> Choose your own avatar and banner, add a donation link and a few words about yourself.</p>
+    <a class="btn btn--sm" href="{{ 'serum/authors/edit/' | url }}?author={{ a.id }}">Edit this profile</a>
+  </aside>
 </div>
 {% endblock %}
