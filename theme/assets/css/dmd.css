@@ -825,7 +825,6 @@ a:hover { color: var(--cyan-soft); }
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   background: rgba(62, 232, 255, 0.08);
-  box-shadow: 0 0 10px rgba(62, 232, 255, 0.12);
 }
 .distributor-body .btn--block { margin-top: auto; }
 .distributor-body .btn--primary { box-shadow: 0 0 14px rgba(255, 227, 26, 0.28); }
@@ -1442,27 +1441,33 @@ a:hover { color: var(--cyan-soft); }
 .badge--donate { color: var(--yellow); border-color: rgba(255, 227, 26, 0.45); background: rgba(255, 227, 26, 0.08); }
 .serum-cta { margin-top: 56px; }
 
-/* Author profile page: a card with the banner on top and the avatar overlapping its bottom edge. The
-   name and facts start below that edge, so the banner line never runs through the text. */
-.author-page > .crumb { margin-bottom: 18px; }
+/* Author profile page: the banner spans the window and fades into the page; the profile card overlaps
+   its lower part, with the avatar, name, facts and links side by side inside the card. */
+.author-page { padding-bottom: 88px; }
+.author-banner {
+  height: clamp(200px, 22vw, 300px);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+.author-wrap { position: relative; margin-top: calc(-1 * clamp(140px, 14vw, 190px)); }
+.author-wrap > .crumb { margin-bottom: 40px; padding: 7px 12px; color: #fff; background: rgba(0, 0, 0, 0.45); border-radius: 999px; }
 .profile-card {
-  overflow: hidden;
-  background: linear-gradient(135deg, rgba(13, 39, 48, 0.85), rgba(10, 30, 37, 0.6));
+  background: linear-gradient(160deg, #0d2730, #0a1e25 60%);
   border: 1px solid var(--line);
   border-radius: 20px;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
 }
-.author-banner { height: clamp(120px, 16vw, 190px); border-bottom: 1px solid var(--line); box-shadow: inset 0 -60px 60px -40px rgba(5, 17, 21, 0.7); }
-.profile-body { padding: 0 28px 28px; }
-.author-head { display: flex; align-items: flex-start; gap: 18px 26px; flex-wrap: wrap; }
-.author-head .dmd-avatar { margin-top: -66px; border-color: #0c2129; border-width: 5px; box-shadow: 0 0 0 3px var(--accent), 0 0 36px color-mix(in srgb, var(--accent) 45%, transparent); }
-.author-id { flex: 1; min-width: 220px; padding-top: 18px; }
+.profile-body { padding: 28px; }
+.author-head { display: flex; align-items: center; gap: 18px 26px; flex-wrap: wrap; }
+.author-head .dmd-avatar { border-color: #0c2129; border-width: 5px; box-shadow: 0 0 0 3px var(--accent), 0 0 36px color-mix(in srgb, var(--accent) 45%, transparent); }
+.author-id { flex: 1; min-width: 220px; }
 .author-id h1 { margin: 6px 0 4px; font: 800 clamp(1.9rem, 4.4vw, 2.8rem)/1.1 var(--font-display); color: var(--heading); }
 .author-id .kicker { margin: 0; color: var(--accent); }
 .author-aka { margin: 0; color: var(--muted); }
 .author-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.92rem; color: var(--muted); }
 .author-facts strong { color: var(--accent); font-size: 1.05rem; }
 /* The links sit on the right of the name on wide screens, below it on narrow ones. */
-.author-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 22px; }
+.author-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .author-actions .btn svg { flex: none; }
 .author-bio { margin: 22px 0 0; padding-top: 20px; font-size: 1.05rem; border-top: 1px solid var(--line); }
 .profile-works { margin-top: 28px; padding-top: 26px; border-top: 1px solid var(--line); }
@@ -1472,9 +1477,7 @@ a:hover { color: var(--cyan-soft); }
 .profile-works .work-card { background: rgba(3, 10, 12, 0.35); border-color: rgba(80, 225, 255, 0.08); }
 .profile-works .work-card:hover, .profile-works .work-card:target { background: rgba(3, 10, 12, 0.5); border-color: var(--line-strong); }
 @media (max-width: 560px) {
-  .profile-body { padding: 0 20px 24px; }
-  .author-id { padding-top: 0; }
-  .author-actions { padding-top: 0; }
+  .profile-body { padding: 22px 20px 24px; }
 }
 .author-claim {
   display: flex;
@@ -1613,8 +1616,8 @@ a:hover { color: var(--cyan-soft); }
 .variant-more:hover .variant-more-go { color: var(--cyan-soft); }
 
 /* Chips that link (display sizes) */
-.chips--links .chip { display: inline-block; text-decoration: none; transition: background 0.2s, box-shadow 0.2s; }
-.chips--links .chip:hover { color: #001418; background: var(--cyan); box-shadow: 0 0 18px var(--cyan-glow); text-shadow: none; }
+.chips--links .chip { display: inline-block; text-decoration: none; transition: background 0.2s, color 0.2s; }
+.chips--links .chip:hover { color: #001418; background: var(--cyan); text-shadow: none; }
 
 /* ---------- Display page (/displays/<id>/) ---------- */
 
@@ -1645,7 +1648,7 @@ a:hover { color: var(--cyan-soft); }
 .display-intro h1 { margin: 10px 0 14px; font: 800 clamp(2rem, 5vw, 3.1rem)/1.1 var(--font-display); color: var(--heading); }
 .display-intro h1 span { color: var(--cyan); }
 .display-intro .page-lead { margin: 0; }
-.display-intro .hero-actions { margin-top: 24px; }
+.display-buy { margin: 22px 0 0; }
 .display-text, .display-empty { max-width: 70ch; color: var(--muted); }
 .display-text { margin: -6px 0 18px; }
 .display-empty { margin: 0; padding: 22px; border: 1px dashed var(--line-strong); border-radius: var(--radius); }
@@ -1686,7 +1689,7 @@ a:hover { color: var(--cyan-soft); }
 
 .cz-hero { display: grid; gap: 32px; align-items: start; margin-top: 8px; }
 @media (min-width: 900px) { .cz-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; } }
-.cz-glass { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: 0 24px 60px -28px color-mix(in srgb, var(--accent, var(--cyan)) 60%, transparent); }
+.cz-glass { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: 0 18px 40px -26px color-mix(in srgb, var(--accent, var(--cyan)) 22%, rgba(0, 0, 0, 0.6)); }
 .glass.glass--hero { margin: 0; border: 0; border-radius: 0; }
 .cz-intro .kicker { color: var(--accent, var(--cyan)); }
 .cz-intro h1 { margin: 10px 0 6px; font: 800 clamp(1.9rem, 4.4vw, 2.7rem)/1.12 var(--font-display); color: var(--heading); }

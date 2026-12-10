@@ -6,13 +6,14 @@
 {%- set s = config.extra.serum %}
 {%- set links = config.extra.serum_links %}
 {%- set a = s.by_id[page.meta.author] %}
-<div class="wrap page author-page" style="--accent: {{ a.color }}">
+<div class="author-page" style="--accent: {{ a.color }}">
+  {#- The banner spans the window; the profile card overlaps its lower part and holds the avatar, name,
+      facts, links, bio and the author's colorizations. #}
+  <div class="author-banner {{ serum.bg_class(a) }}" style="{{ serum.bg_style(a) }}"></div>
+  <div class="wrap author-wrap">
   <a class="crumb" href="{{ 'serum/authors/' | url }}">&larr; All authors</a>
 
-  {#- The profile card: the banner on top, the avatar overlapping its bottom edge, then the name,
-      facts, bio, links and the author's colorizations. #}
   <section class="profile-card">
-    <div class="author-banner {{ serum.bg_class(a) }}" style="{{ serum.bg_style(a) }}"></div>
     <div class="profile-body">
       <header class="author-head">
         {{ serum.avatar(a, "xl") }}
@@ -60,5 +61,6 @@
     <p><strong>Is this you?</strong> Choose your own avatar and banner, add a donation link and a few words about yourself.</p>
     <a class="btn btn--sm" href="{{ 'serum/authors/edit/' | url }}?author={{ a.id }}">Edit this profile</a>
   </aside>
+  </div>
 </div>
 {% endblock %}
