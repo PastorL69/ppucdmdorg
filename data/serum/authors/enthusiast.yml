@@ -3,6 +3,7 @@
 # portal (/serum/authors/edit/); editing it by hand is fine too.
 name: Enthusiast
 vpu: 62357-enthusiast
+github: Enthusiastbttf
 avatar: { image: assets/img/authors/enthusiast.webp }
 color: "#5dffb0"
 background: matrix
