@@ -55,10 +55,12 @@
       sell PPUC/DMD. PPUC/DMD displays are sold by {{ L.company }} and other distributors, each under their own terms of sale.</p>
 
     {%- elif page.meta.legal == 'privacy' %}
+    {%- set portal = config.extra.serum_links.portal_api %}
     <h1>Privacy policy</h1>
     <p class="lead">This policy explains which personal data is processed when you visit ppucdmd.org, according to the
       EU General Data Protection Regulation (GDPR). In short: this website sets no cookies, has no tracking or
-      analytics and loads nothing from other websites.</p>
+      analytics and loads nothing from other websites.{% if portal %} The one exception is the author portal, for the
+      authors of colorizations who sign in to change their pages: see below.{% endif %}</p>
 
     <h2>Controller</h2>
     <p>The controller responsible for data processing on this website is:</p>
@@ -76,9 +78,31 @@
       General Privacy Statement</a>.</p>
 
     <h2>No cookies, tracking or external content</h2>
-    <p>This website does not use cookies, local storage, analytics or tracking tools. Fonts, pictures and the video
+    <p>This website does not use cookies, local storage, analytics or tracking tools{% if portal %} (except
+      the author portal, below){% endif %}. Fonts, pictures and the video
       preview are served from this website itself, so no data is sent to font services, video platforms or other third
       parties while you browse.</p>
+
+    {%- if portal %}
+
+    <h2>The author portal</h2>
+    <p>Authors of Serum colorizations can change their profile and colorizations on this website through the author
+      portal. Only those who use it are affected; browsing the website is not.</p>
+    <p><strong>Signing in.</strong> You sign in with your GitHub account. We only learn your public GitHub user name and
+      user ID; you give no access to your account or repositories. The sign-in runs through a small service of ours at
+      Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA, which receives your IP address and browser data
+      like any web server. During the sign-in it sets one cookie, which is needed to make the sign-in safe and is
+      removed after at most 10 minutes. Your signed-in state is then kept in your browser's session storage and is
+      deleted when you close the tab or sign out; it expires after 12 hours.</p>
+    <p><strong>What you send.</strong> The changes you send and the pictures you upload are put in a pull request of
+      the public GitHub repository of this website, together with your GitHub user name, and are public there; a pull
+      request stays visible on GitHub after it is closed. An uploaded colorization file is kept in a draft release, which
+      only the PPUC/DMD team can see, and is published when your change is accepted, or deleted when it is not. Accepted
+      changes are shown on this website.</p>
+    <p>The legal basis is article 6 (1) (b) GDPR: you ask us to publish your profile and colorizations. Cloudflare,
+      like GitHub, may process data in the USA and is certified under the EU-U.S. Data Privacy Framework. More
+      information: <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>.</p>
+    {%- endif %}
 
     <h2>Links to other websites</h2>
     <p>This website links to other websites, such as GitHub, Discord, YouTube, Pinside, ppuc.org and the websites of the

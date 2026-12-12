@@ -1,0 +1,20 @@
+# The Serum author Ebor on ppucdmd.org: the profile, then the colorizations Ebor is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: Ebor
+vpu: 29168-ebor
+avatar: { image: assets/img/authors/ebor.webp }
+color: "#3ee8ff"
+background: plasma
+
+colorizations:
+  - { game: Tom and Jerry, maker: Original, year: 2018, rom: tomjerry, version: 1.0.0, updated: 2026-08-24, vpu: 31540-tom-and-jerry-original-2018-serum-format }
+  - { game: Super Mario Bros., maker: Gottlieb, year: 1992, rom: smb3, version: 1.0.0, updated: 2026-06-30, vpu: 30963-super-mario-bros-gottlieb-1992-serum-format }
+  - { game: Creature from the Black Lagoon, maker: Bally, year: 1992, rom: cftbl_l4, version: 2.0.0, updated: 2026-02-28, colors: Serum v2, vpu: 20079-creature-from-the-black-lagoon-bally-1992-serum-v2-format }
+  - { game: Guns N' Roses, maker: Data East, year: 1994, rom: gnr_300, version: 2.0.0, updated: 2026-02-27, colors: Serum v2, vpu: 17131-guns-n-roses-data-east-1994-serum-v2-format }
+  - { game: Medieval Madness, maker: Williams, year: 1997, rom: mm_109c, version: 1.1.0, updated: 2025-10-13, colors: 65K colors, vpu: 24028-medieval-madness-dmd-65k-serum-format }
+  - { game: Truck Stop, maker: Bally, year: 1988, rom: trucksp3, version: 1.0.0, updated: 2025-05-26, colors: 65K colors, vpu: 25567-truck-stop-bally-1988-dmd-65k-serum-v2-format }
+  - { game: F-14 Tomcat, maker: Williams, year: 1987, rom: f14_l1, version: 1.0.0, updated: 2025-03-17, colors: 65K colors, vpu: 24523-f-14-tomcat-williams-1987-dmd-65k-serum-v2-format }
+  - { game: Bad Cats, maker: Williams, year: 1989, rom: bcats_tcm, version: 2.0.0, updated: 2025-02-19, colors: 64 colors, vpu: 18040-bad-cats-williams-1989-dmd-64-colors-serum-v2-format }
+  - { game: Bugs Bunny's Birthday Ball, maker: Bally, year: 1991, rom: bbnny_l2, version: 2.0.0, updated: 2025-02-18, colors: 64 colors, vpu: 15841-bugs-bunny-birthday-ball-bally-1991-dmd-64-colors-serum-v2-format }
+  - { game: Diner, maker: Williams, year: 1990, rom: diner_l4, version: 2.0.0, updated: 2025-02-18, colors: 64 colors, vpu: 15442-diner-williams-1990-dmd-64-colors-serum-v2-format }

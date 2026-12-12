@@ -1,0 +1,15 @@
+# The Serum author Enthusiast on ppucdmd.org: the profile, then the colorizations Enthusiast is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: Enthusiast
+vpu: 62357-enthusiast
+avatar: { image: assets/img/authors/enthusiast.webp }
+color: "#5dffb0"
+background: matrix
+
+colorizations:
+  - { game: World Joker Tour, maker: Original, year: 2026, rom: wpt_140a, version: 1.0.0, updated: 2026-08-15, note: World Poker Tour mod; artwork with cheese3075, vpu: 31444-world-joker-tour-serum-colorization-wpt-mod }
+  - { game: "Batman: The Dark Knight", maker: Stern, year: 2008, rom: bdk_294, version: 1.0.0, updated: 2026-01-15, vpu: 28135-batman-dark-knight-stern-2008-serum-colorization }
+  - { game: World Poker Tour, maker: Stern, year: 2006, rom: wpt_140a, version: "1.06", updated: 2026-01-13, vpu: 26190-world-poker-tour-stern-2006-serum-colorization }
+  - { game: Avatar, maker: Stern, year: 2010, rom: avr_200, version: 1.0.1, updated: 2026-01-13, vpu: 24415-avatar-stern-2010-serum-colorization }
+  - { game: Back to the Future, maker: Data East, year: 1990, rom: bttf_a27, version: 1.0.0, updated: 2024-12-23, vpu: 22781-back-to-the-future-pinball-serum-colorization }

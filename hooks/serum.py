@@ -1,17 +1,23 @@
-"""Serum pages of ppucdmd.org: authors and colorizations from data/serum.yml.
+"""Serum pages of ppucdmd.org: authors and colorizations from data/serum.yml and data/serum/authors/.
 
 MkDocs hook (see `hooks:` in mkdocs.yml). It
-- reads data/serum.yml, checks it, and puts it in `config.extra.serum` for the templates;
+- reads data/serum.yml (licenses and other shared data) and data/serum/authors/<id>.yml (one file per
+  author, with their colorizations; see tools/serum_data.py), checks it all, and puts it in
+  `config.extra.serum` for the templates;
 - adds a profile page for every author at /serum/authors/<id>/ (template serum-author.html);
 - adds a page for every colorization at /serum/colorizations/<slug>/ (template serum-colorization.html);
 - adds a page for every display of `extra.variants` at /displays/<id>/ (template display.html), with the
   colorizations made for it, and lists those on the variant as `v.colorizations`;
-- gives the templates `serum_avatar(author)`: the author's avatar as a dot-matrix SVG (or picture).
+- gives the templates `serum_avatar(author)`: the author's avatar as a dot-matrix SVG (or picture);
+- writes /serum/portal-data.json: the data as it is in the files, for the author portal
+  (/serum/authors/edit/), which starts its forms from it.
 """
+import copy
 import json
 import os
 import re
 import struct
+import sys
 from datetime import date
 
 import yaml
@@ -20,6 +26,7 @@ from mkdocs.exceptions import PluginError
 from mkdocs.structure.files import File
 
 DATA = "data/serum.yml"
+PORTAL_DATA = "serum/portal-data.json"  # in the built site
 BACKGLASS_DATA = "data/backglass.yml"
 BACKGLASS_DIR = "assets/img/serum/backglass"  # in theme/
 SHOTS_DIR = "assets/img/serum/shots"  # in theme/: <slug>/<nn>.webp
@@ -292,7 +299,16 @@ def webp_size(path):
 
 
 def _fail(msg):
-    raise PluginError("data/serum.yml: " + msg)
+    raise PluginError("Serum data: " + msg)
+
+
+def _serum_data(root):
+    """tools/serum_data.py, which reads (and for the portal writes) the data files."""
+    tools = os.path.join(root, "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import serum_data
+    return serum_data
 
 
 def _iso(value):
@@ -316,8 +332,13 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 
 def load(config):
     root = os.path.dirname(config.config_file_path)
-    with open(os.path.join(root, DATA), encoding="utf-8") as f:
-        data = yaml.safe_load(f) or {}
+    try:
+        data = _serum_data(root).read_all(root)
+    except (ValueError, yaml.YAMLError) as e:
+        _fail(str(e))
+    # The data as it is in the files, before it is filled in below: for the author portal.
+    raw_authors = copy.deepcopy(data["authors"])
+    raw_cols = copy.deepcopy(data["colorizations"])
 
     by_id = {}
     for a in data.get("authors") or []:
@@ -384,7 +405,8 @@ def load(config):
 
     cols = []
     slugs = {}
-    for c in data.get("colorizations") or []:
+    for c, raw in zip(data.get("colorizations") or [], raw_cols):
+        c["raw"] = raw
         if not c.get("game"):
             _fail("a colorization without `game:`")
         ids = c.get("authors") or []
@@ -463,6 +485,7 @@ def load(config):
             by_id[aid]["works"].append(c)
 
     for a in by_id.values():
+        a["works"].sort(key=lambda c: c["game"].lower())
         a["works"].sort(key=lambda c: c["updated"], reverse=True)
         a["latest"] = a["works"][0]["updated"] if a["works"] else ""
 
@@ -490,6 +513,10 @@ def load(config):
         "font": FONT,
         "backgrounds": BACKGROUNDS,
         "colors": COLORS,
+        "raw_authors": raw_authors,
+        "licenses": licenses,
+        "default_license": str(data.get("default_license") or ""),
+        "default_displays": default_displays,
     }
 
 
@@ -542,6 +569,44 @@ def on_files(files, config):
                         % (v["width"], v["height"], n, "colorization" if n == 1 else "colorizations")))
         files.append(File.generated(config, "displays/%s.md" % vid, content=content))
     return files
+
+
+def portal_data(serum):
+    """What the author portal needs: every author and colorization as written in the files (so a form
+    starts from the real values, not the filled-in ones), with the pictures the site has for them."""
+    def plain(v):
+        return json.loads(json.dumps(v, default=str))
+
+    cols = []
+    for c in serum["colorizations"]:
+        raw = plain(c["raw"])
+        raw.pop("owner", None)
+        cols.append({
+            "slug": c["slug"],
+            "owner": c["raw"]["owner"],
+            "fields": raw,
+            "backglass": c["backglass"]["src"] if c["backglass"] else "",
+            "shots": [p["src"] for p in c["shots"]],
+            "video_thumb": c["video_thumb"],
+        })
+    return {
+        "authors": plain(serum["raw_authors"]),
+        "colorizations": cols,
+        "licenses": [{"id": k, "name": str(v.get("name") or k)} for k, v in serum["licenses"].items()],
+        "default_license": serum["default_license"],
+        "default_displays": serum["default_displays"],
+        "displays": [{"id": vid, "width": v["width"], "height": v["height"]} for vid, v in serum["variants"].items()],
+        "backgrounds": serum["backgrounds"],
+        "colors": serum["colors"],
+        "avatar_presets": serum["avatar_presets"],
+    }
+
+
+def on_post_build(config):
+    path = os.path.join(config.site_dir, PORTAL_DATA)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(portal_data(config.extra["serum"]), f, ensure_ascii=False, separators=(",", ":"))
 
 
 def on_env(env, config, files):

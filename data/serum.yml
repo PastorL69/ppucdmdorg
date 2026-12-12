@@ -1,19 +1,28 @@
 # Serum colorizations and their authors, for the Serum pages of ppucdmd.org.
-# hooks/serum.py reads this file at build time: every author gets a profile page at
-# /serum/authors/<id>/, and every colorization a row in /serum/colorizations/ and a page of its own.
+#
+# Every author has a file of their own, data/serum/authors/<id>.yml: their profile, then a list
+# `colorizations:` with the colorizations they are the main author of. This file holds what they share
+# (licenses, default displays) and explains every field. hooks/serum.py reads it all at build time:
+# every author gets a profile page at /serum/authors/<id>/, and every colorization a row in
+# /serum/colorizations/ and a page of its own.
+#
+# Authors change their own file through the author portal (/serum/authors/edit/, see portal/README.md);
+# the portal writes it in one fixed style (tools/serum_data.py). Editing it by hand is fine too.
 #
 # The first list was taken from the "Serum DMD colorizations" category on VPUniverse (December 2026).
-# Files are not hosted yet: an entry gets a download button once `file:` is set. Only add a file with
-# the author's permission: most colorizations are released for personal use only.
+# An entry gets a download button once `file:` is set. Only add a file with the author's permission:
+# most colorizations are released for personal use only.
 
 # ---------------------------------------------------------------------------------------------------
-# Authors
+# Authors: the fields at the top of data/serum/authors/<id>.yml
 #
-#   id          unique, lower case; used in the page address and in `authors:` of a colorization
+#   (id)        the file name: unique, lower case; used in the page address and in `authors:` of a
+#               colorization
 #   name        the name shown on the site
 #   aka         other names the author uses (shown under the name)
 #   vpu         VPUniverse profile, the part after vpuniverse.com/profile/
-#   github      GitHub login (also the account their signing certificate is issued to)
+#   github      GitHub login (also the account their signing certificate is issued to). The author
+#               portal lets this account change the author's file: set it only for a verified author.
 #   signs       true when the author signs their .cROMc files with a PPUC certificate
 #   website     a website of their own
 #   donate      a donation link (PayPal, Ko-fi, Buy Me a Coffee, ...)
@@ -26,127 +35,12 @@
 #   background  profile banner: plasma, sunset, ocean, lava, matrix, neon, amber or hex (the default);
 #               or a picture: { image: assets/img/authors/x-banner.webp }
 # ---------------------------------------------------------------------------------------------------
-authors:
-  - id: andrew
-    name: Andrew
-    aka: [Terranigma]
-    vpu: 34002-terranigma
-    avatar: { image: assets/img/authors/andrew.webp }
-    color: "#a66bff"
-    background: neon
-
-  - id: boroka
-    name: Boroka
-    vpu: 56302-boroka
-    avatar: { image: assets/img/authors/boroka.webp }
-    color: "#a66bff"
-    background: neon
-
-  - id: davadruix
-    name: Davadruix
-    vpu: 22190-davadruix
-    avatar: { image: assets/img/authors/davadruix.webp }
-    color: "#ffe31a"
-    background: ocean
-
-  - id: dtatane
-    name: Dtatane
-    vpu: 30013-dtatane
-    avatar: { image: assets/img/authors/dtatane.webp }
-    color: "#ff8a1c"
-    background: amber
-
-  - id: ebor
-    name: Ebor
-    vpu: 29168-ebor
-    avatar: { image: assets/img/authors/ebor.webp }
-    color: "#3ee8ff"
-    background: plasma
-
-  - id: enthusiast
-    name: Enthusiast
-    vpu: 62357-enthusiast
-    avatar: { image: assets/img/authors/enthusiast.webp }
-    color: "#5dffb0"
-    background: matrix
-
-  - id: flarben
-    name: Flarben
-    aka: [Flab]
-    vpu: 40536-flarben
-    avatar: { image: assets/img/authors/flarben.webp }
-    color: "#ffe31a"
-    background: lava
-
-  - id: frankrt
-    name: FrankRT
-    aka: [FrankT]
-    vpu: 2201-frankrt
-    avatar: { image: assets/img/authors/frankrt.webp }
-    color: "#5dffb0"
-    background: neon
-
-  - id: jlog06
-    name: jlog06
-    vpu: 10306-jlog06
-    avatar: alien
-    color: "#3ee8ff"
-    background: ocean
-
-  - id: kraken
-    name: Kraken
-    vpu: 35517-kraken
-    avatar: { image: assets/img/authors/kraken.webp }
-    color: "#ff4b4b"
-    background: lava
-
-  - id: mk47
-    name: mk47
-    aka: [Markus]
-    github: mkalkbrenner
-    avatar: { image: assets/img/authors/mk47.webp }
-    color: "#ffe31a"
-    background: hex
-    donate: https://ko-fi.com/mk47_
-    bio: Founder of PPUC and developer of ZeDMD, libserum and dmdreader, the core software stack that runs on PPUC/DMD.
-
-  - id: odinbolt
-    name: OdinBolt
-    vpu: 24633-odinbolt
-    avatar: bolt
-    color: "#3ee8ff"
-    background: sunset
-
-  - id: pastor
-    name: Pastor
-    aka: [Jan, Pastor69, PastorLUL]
-    vpu: 42770-pastorlul
-    avatar: { image: assets/img/authors/pastor.webp }
-    color: "#ff3fa4"
-    background: plasma
-    donate: https://ko-fi.com/example   # dummy link, replace with Pastor's real Ko-fi page
-    license: PPUC-CL-1.0-PDO
-
-  - id: soygre
-    name: SoyGre
-    avatar: { image: assets/img/authors/soygre.webp }
-    color: "#3ee8ff"
-    background: ocean
-    donate: https://ko-fi.com/soylentgreen90897
-
-  - id: syniztah
-    name: Syniztah
-    vpu: 56032-syniztah
-    avatar: { image: assets/img/authors/syniztah.webp }
-    color: "#ff3fa4"
-    background: sunset
-
-# ---------------------------------------------------------------------------------------------------
-# Colorizations
+# Colorizations: the items of `colorizations:` in the file of their main author
 #
 #   game, maker, year   the pinball machine
 #   rom                 the PinMAME ROM the colorization is made for ("multiple" for a pack)
-#   authors             author ids, the main author first
+#   authors             optional: author ids, the main author (the file's author) first; leave it out
+#                       when the file's author is the only one
 #   version, updated    the latest version and when it came out (YYYY-MM-DD); the version can be a text
 #                       instead, like "Not yet released"
 #   colors              optional: 64 colors, 65K colors, HD, B&W DMD, ...
@@ -154,7 +48,8 @@ authors:
 #   license             optional: an id from `licenses:` below (or plain text); without it, the
 #                       license of the main author, or else `default_license`
 #   vpu                 the file on VPUniverse, the part after vpuniverse.com/files/file/
-#   file                the file on ppucdmd.org once it is hosted, e.g. downloads/serum/afm_113b.cROMc
+#   file                the download, once it is hosted: a GitHub release asset of this repo (the author
+#                       portal uploads it there), or a file on ppucdmd.org
 #   backglass           optional: another backglass picture than the one named after the game (see
 #                       data/backglass.yml)
 #   highlight           optional: the important description, one sentence or two that matter most,
@@ -201,93 +96,3 @@ licenses:
     text: No license is given for this colorization. Use it yourself, and ask the author before you share or change it.
 default_license: personal
 
-colorizations:
-  - { game: Game of Thrones, maker: Stern, year: 2015, rom: got, authors: [soygre], version: Not yet released, video: "https://youtu.be/U_8ic-G24y4" }
-  - { game: Teenage Mutant Ninja Turtles, maker: Data East, year: 1991, rom: tmnt_104, displays: [128x16], authors: [andrew], version: Not yet released }
-  - { game: "Mary Shelley's Frankenstein", maker: Sega, year: 1995, rom: frankst, displays: [192x64], authors: [frankrt], version: "1.12", updated: 2026-12-02, vpu: 26193-mary-shelleys-frankenstein-serum }
-  - { game: The Lord of the Rings, maker: Stern, year: 2003, rom: lotr, authors: [frankrt], version: "1.0.0", updated: 2026-11-16, vpu: 33045-the-lord-of-the-rings-stern-2003-serum-format }
-  - { game: South Park, maker: Sega, year: 1999, rom: sprk_103, authors: [syniztah], version: "1.0.0", updated: 2026-10-17, vpu: 32547-south-park-sega-1999-serum-format }
-  - { game: Scared Stiff, maker: Bally, year: 1996, rom: ss_15, authors: [dtatane], version: "1.2", updated: 2026-10-14, colors: 64 colors, vpu: 13489-scared-stiff-bally-1996-dmd-64-colors-serum-format }
-  - { game: "Sharkey's Shootout", maker: Stern, year: 2000, rom: shrkysht, authors: [syniztah], version: "1.1.2", updated: 2026-10-02, vpu: 31379-sharkeys-shootout-stern-2000-serum-format }
-  - { game: Harley-Davidson, maker: Sega, year: 1999, rom: harl_a30, authors: [syniztah], version: "1.0.0", updated: 2026-10-02, vpu: 32364-harley-davidson-sega-1999-serum-format }
-  - { game: Champion Pub, maker: Bally, year: 1998, rom: cp_16, authors: [dtatane], version: "1.2", updated: 2026-09-29, colors: 64 colors, note: Remaster, multi-language, vpu: 13968-champion-pub-bally-1998-dmd-64-colors-serum-remaster-multi-language }
-  - { game: Tom and Jerry, maker: Original, year: 2018, rom: tomjerry, authors: [ebor], version: "1.0.0", updated: 2026-08-24, vpu: 31540-tom-and-jerry-original-2018-serum-format }
-  - { game: World Joker Tour, maker: Original, year: 2026, rom: wpt_140a, authors: [enthusiast], version: "1.0.0", updated: 2026-08-15, note: World Poker Tour mod; artwork with cheese3075, vpu: 31444-world-joker-tour-serum-colorization-wpt-mod }
-  - { game: Star Wars, maker: Data East, year: 1992, rom: stwr_107, authors: [davadruix], version: "1.0.0", updated: 2026-08-12, vpu: 31403-star-wars-data-east-1992-serum-colorisation }
-  - { game: Street Fighter II, maker: Gottlieb, year: 1993, rom: sfight2, authors: [dtatane], version: "1.0.1", updated: 2026-07-24, vpu: 30986-street-fighter-ii-sf2-serum-color-file }
-  - { game: Stargate, maker: Gottlieb, year: 1995, rom: stargat5, authors: [dtatane], version: "1.1", updated: 2026-07-23, colors: 65K colors, note: Multi-language, vpu: 31156-stargate-serum-colorization-65k-multi-language }
-  - { game: "TRON: Legacy", maker: Stern, year: 2011, rom: trn_174h, authors: [pastor], version: "2.03", updated: 2026-07-11, colors: SD/HD 65K colors, vpu: 18393-tron-legacy-stern-2011-sdhd-65k-colors }
-  - { game: Lethal Weapon 3, maker: Data East, year: 1992, rom: lw3_208, authors: [kraken], version: "1.0.0", updated: 2026-07-09, vpu: 31120-lethal-weapon-3-serum-colorization }
-  - { game: Super Mario Bros., maker: Gottlieb, year: 1992, rom: smb3, authors: [ebor], version: "1.0.0", updated: 2026-06-30, vpu: 30963-super-mario-bros-gottlieb-1992-serum-format }
-  - { game: Apollo 13, maker: Sega, year: 1995, rom: apollo13, authors: [odinbolt], version: "1.0.1", updated: 2026-06-02, vpu: 24973-apollo-13-sega-1995-v101 }
-  - { game: The Sopranos, maker: Stern, year: 2005, rom: sopranos, authors: [kraken], version: "1.0.1", updated: 2026-03-03, vpu: 25708-sopranos-serum-colorization }
-  - { game: Creature from the Black Lagoon, maker: Bally, year: 1992, rom: cftbl_l4, authors: [ebor], version: "2.0.0", updated: 2026-02-28, colors: Serum v2, vpu: 20079-creature-from-the-black-lagoon-bally-1992-serum-v2-format }
-  - { game: "Guns N' Roses", maker: Data East, year: 1994, rom: gnr_300, authors: [ebor], version: "2.0.0", updated: 2026-02-27, colors: Serum v2, vpu: 17131-guns-n-roses-data-east-1994-serum-v2-format }
-  - { game: The X-Files, maker: Sega, year: 1997, rom: xfiles, authors: [kraken], version: "1.0.1", updated: 2026-02-25, vpu: 29161-sega-x-files-serum-dmd-colorization }
-  - { game: Star Trek 25th Anniversary, maker: Data East, year: 1991, rom: trek_201, displays: [128x16], authors: [jlog06], version: "2.0.0", updated: 2026-02-19, vpu: 28320-star-trek-25-th-data-east }
-  - { game: "Ripley's Believe It or Not!", maker: Stern, year: 2004, rom: ripleys, authors: [flarben], version: "1.0.0", updated: 2026-02-01, vpu: 28595-ripleys-believe-it-or-notstern-2004 }
-  - { game: Big Bang Bar, maker: Capcom, year: 1996, rom: bbb109, authors: [davadruix], version: "2.0", updated: 2026-01-20, vpu: 23550-big-bang-bar-capcom-1996 }
-  - { game: Doctor Who, maker: Bally, year: 1992, rom: dw_l2, authors: [flarben], version: "2.1.0", updated: 2026-01-18, colors: HD, vpu: 17586-doctor-who-bally-1992-hd-serum-colorization }
-  - { game: "Batman: The Dark Knight", maker: Stern, year: 2008, rom: bdk_294, authors: [enthusiast], version: "1.0.0", updated: 2026-01-15, vpu: 28135-batman-dark-knight-stern-2008-serum-colorization }
-  - { game: Iron Man, maker: Stern, year: 2010, rom: im_185ve, authors: [pastor], version: "1.04", updated: 2026-01-15, colors: SD/HD 65K colors, vpu: 23217-iron-man-stern-2010-sdhd-65k-colors }
-  - { game: Ghostbusters, maker: Stern, year: 2016, rom: spagb_100, authors: [pastor], version: "1.06", updated: 2026-01-15, colors: SD 65K colors, vpu: 25738-ghostbusters-stern-2016-sd-65k-colors }
-  - { game: AC/DC, maker: Stern, year: 2012, rom: acd_170h, authors: [pastor], version: "1.01", updated: 2026-01-15, colors: SD 65K colors, vpu: 17697-acdc-stern-2012-sd-65k-colors }
-  - game: "Star Trek: The Next Generation"
-    maker: Williams
-    year: 1993
-    rom: sttng_l7
-    authors: [mk47, pastor]
-    version: "1.05"
-    updated: 2026-01-15
-    colors: SD 65K colors
-    vpu: 22183-star-trek-the-next-generation-williams-1993-sd-65k-colors
-    donate_to: mk47
-    released_by: pastor
-    license: PPUC-CL-1.0-PDO
-    highlight: This colorization was made as a thank you to Markus (mk47), for everything he has done in the Serum scene. Any coffee for this one goes to him. ~Pastor
-    description: |
-      Thank you, Mr. Data!
-
-      I present to you the Serumized™ version of Star Trek: The Next Generation
-
-      I hope you all will enjoy this one. It was a long long road...
-
-      Special thanks to the great developers involved in the Serum ecosystem and the continuous support of trying to make it better and better. You know who you are!
-    release_notes:
-      - version: "1.05"
-        date: 2026-01-12
-        changes:
-          - Prepared the colorization for real pinball machines
-          - Switched to the .cROMc format
-      - version: "1.04"
-        date: 2026-01-12
-        changes:
-          - Smoother background stars during the insert coins / free play animation in attract mode
-          - Fixed the space ship sprite sometimes glitching towards the end of the wormhole animation
-          - Changed a start mission colour to better match the ambience
-          - Deleted some unnecessary frames
-          - Added transition frames for a smoother pop bumper millions animation
-          - Changed some colours for better consistency
-          - Ate some rocks
-  - { game: World Poker Tour, maker: Stern, year: 2006, rom: wpt_140a, authors: [enthusiast], version: "1.06", updated: 2026-01-13, vpu: 26190-world-poker-tour-stern-2006-serum-colorization }
-  - { game: Avatar, maker: Stern, year: 2010, rom: avr_200, authors: [enthusiast], version: "1.0.1", updated: 2026-01-13, vpu: 24415-avatar-stern-2010-serum-colorization }
-  - { game: Medieval Madness, maker: Williams, year: 1997, rom: mm_109c, authors: [ebor], version: "1.1.0", updated: 2025-10-13, colors: 65K colors, vpu: 24028-medieval-madness-dmd-65k-serum-format }
-  - { game: Taito table pack, maker: Taito, year: null, rom: multiple, authors: [kraken], version: "1.0.0", updated: 2025-09-16, note: Several Taito machines in one pack, vpu: 26751-taito-multi-table-pack-serum-colorization }
-  - { game: Star Wars Trilogy, maker: Sega, year: 1997, rom: swtril43, authors: [kraken], version: "1.0.2", updated: 2025-08-23, note: OG / purist edition, vpu: 26575-star-wars-trilogy-serum-ogpurist-edition }
-  - { game: Truck Stop, maker: Bally, year: 1988, rom: trucksp3, authors: [ebor], version: "1.0.0", updated: 2025-05-26, colors: 65K colors, vpu: 25567-truck-stop-bally-1988-dmd-65k-serum-v2-format }
-  - { game: "24", maker: Stern, year: 2009, rom: twenty4_150, authors: [odinbolt], version: "1.0.1", updated: 2025-04-20, vpu: 20738-24-stern-2009-serum-colorization-v101 }
-  - { game: F-14 Tomcat, maker: Williams, year: 1987, rom: f14_l1, authors: [ebor], version: "1.0.0", updated: 2025-03-17, colors: 65K colors, vpu: 24523-f-14-tomcat-williams-1987-dmd-65k-serum-v2-format }
-  - { game: BioLab, maker: Zen Studios, year: 2010, rom: none, authors: [boroka], version: "1.0.0", updated: 2025-03-14, note: Zen Pinball table, vpu: 24492-zen-biolab-colorization-serum-v2 }
-  - { game: Bad Cats, maker: Williams, year: 1989, rom: bcats_tcm, authors: [ebor], version: "2.0.0", updated: 2025-02-19, colors: 64 colors, vpu: 18040-bad-cats-williams-1989-dmd-64-colors-serum-v2-format }
-  - { game: "Bugs Bunny's Birthday Ball", maker: Bally, year: 1991, rom: bbnny_l2, authors: [ebor], version: "2.0.0", updated: 2025-02-18, colors: 64 colors, vpu: 15841-bugs-bunny-birthday-ball-bally-1991-dmd-64-colors-serum-v2-format }
-  - { game: Diner, maker: Williams, year: 1990, rom: diner_l4, authors: [ebor], version: "2.0.0", updated: 2025-02-18, colors: 64 colors, vpu: 15442-diner-williams-1990-dmd-64-colors-serum-v2-format }
-  - { game: Williams System 4 & 6 pack, maker: Williams, year: null, rom: multiple, authors: [kraken], version: "1.0.1", updated: 2024-12-31, note: Several System 4 and 6 machines in one pack, vpu: 22901-williams-system-46-serum-pack }
-  - { game: "Sorcerer's Lair", maker: Zen Studios, year: 2011, rom: none, authors: [boroka], version: "1.0.0", updated: 2024-12-30, note: Zen Pinball table, vpu: 22836-zen-sorcerers-lair-colorization-serum-v2 }
-  - { game: Attack from Mars, maker: Bally, year: 1995, rom: afm_113b, authors: [kraken], version: "2.0", updated: 2024-12-30, vpu: 19896-attack-from-mars-serum-colorization }
-  - { game: Back to the Future, maker: Data East, year: 1990, rom: bttf_a27, authors: [enthusiast], version: "1.0.0", updated: 2024-12-23, vpu: 22781-back-to-the-future-pinball-serum-colorization }
-  - { game: GoldenEye, maker: Sega, year: 1996, rom: gldneye, authors: [kraken], version: "1.0.0", updated: 2024-12-12, vpu: 22636-goldeneye-serum-colorization }
-  - { game: Breakshot, maker: Capcom, year: 1996, rom: bsv103, authors: [kraken], version: "1.01", updated: 2024-10-03, vpu: 20470-breakshot-serum-colorization }
-  - { game: Playboy, maker: Stern, year: 2002, rom: playboys, authors: [boroka], version: "1.0.1", updated: 2024-04-03, vpu: 19326-playboy-stern-2002-serum-colorization }
-  - { game: Grease, maker: Original, year: 2023, rom: elvis, authors: [boroka], version: "1.0.0", updated: 2023-12-30, note: Elvis re-imagining, vpu: 17835-grease-original-2023-serum-colorization-elvis-re-imagining }
-  - { game: Elvis, maker: Stern, year: 2004, rom: elvis, authors: [boroka], version: "1.0.1", updated: 2023-12-30, vpu: 16587-elvis-stern-2004-serum-colorization }
-  - { game: Cue Ball Wizard, maker: Gottlieb, year: 1992, rom: cueball, authors: [kraken], version: "1.0.0", updated: 2023-08-05, colors: 64 colors, vpu: 13580-cue-ball-wizard-gottlieb-1992-dmd-64-colors-serum-colorization }

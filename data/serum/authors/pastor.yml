@@ -1,0 +1,17 @@
+# The Serum author Pastor on ppucdmd.org: the profile, then the colorizations Pastor is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: Pastor
+aka: [Jan, Pastor69, PastorLUL]
+vpu: 42770-pastorlul
+donate: https://ko-fi.com/example
+license: PPUC-CL-1.0-PDO
+avatar: { image: assets/img/authors/pastor.webp }
+color: "#ff3fa4"
+background: plasma
+
+colorizations:
+  - { game: "TRON: Legacy", maker: Stern, year: 2011, rom: trn_174h, version: "2.03", updated: 2026-07-11, colors: SD/HD 65K colors, vpu: 18393-tron-legacy-stern-2011-sdhd-65k-colors }
+  - { game: Iron Man, maker: Stern, year: 2010, rom: im_185ve, version: "1.04", updated: 2026-01-15, colors: SD/HD 65K colors, vpu: 23217-iron-man-stern-2010-sdhd-65k-colors }
+  - { game: Ghostbusters, maker: Stern, year: 2016, rom: spagb_100, version: "1.06", updated: 2026-01-15, colors: SD 65K colors, vpu: 25738-ghostbusters-stern-2016-sd-65k-colors }
+  - { game: AC/DC, maker: Stern, year: 2012, rom: acd_170h, version: "1.01", updated: 2026-01-15, colors: SD 65K colors, vpu: 17697-acdc-stern-2012-sd-65k-colors }

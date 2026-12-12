@@ -1,0 +1,50 @@
+# The Serum author mk47 on ppucdmd.org: the profile, then the colorizations mk47 is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: mk47
+aka: [Markus]
+github: mkalkbrenner
+donate: https://ko-fi.com/mk47_
+bio: Founder of PPUC and developer of ZeDMD, libserum and dmdreader, the core software stack that runs on PPUC/DMD.
+avatar: { image: assets/img/authors/mk47.webp }
+color: "#ffe31a"
+background: hex
+
+colorizations:
+  - game: "Star Trek: The Next Generation"
+    maker: Williams
+    year: 1993
+    rom: sttng_l7
+    authors: [mk47, pastor]
+    version: "1.05"
+    updated: 2026-01-15
+    colors: SD 65K colors
+    license: PPUC-CL-1.0-PDO
+    vpu: 22183-star-trek-the-next-generation-williams-1993-sd-65k-colors
+    donate_to: mk47
+    released_by: pastor
+    highlight: This colorization was made as a thank you to Markus (mk47), for everything he has done in the Serum scene. Any coffee for this one goes to him. ~Pastor
+    description: |
+      Thank you, Mr. Data!
+
+      I present to you the Serumized™ version of Star Trek: The Next Generation
+
+      I hope you all will enjoy this one. It was a long long road...
+
+      Special thanks to the great developers involved in the Serum ecosystem and the continuous support of trying to make it better and better. You know who you are!
+    release_notes:
+      - version: "1.05"
+        date: 2026-01-12
+        changes:
+          - Prepared the colorization for real pinball machines
+          - Switched to the .cROMc format
+      - version: "1.04"
+        date: 2026-01-12
+        changes:
+          - Smoother background stars during the insert coins / free play animation in attract mode
+          - Fixed the space ship sprite sometimes glitching towards the end of the wormhole animation
+          - Changed a start mission colour to better match the ambience
+          - Deleted some unnecessary frames
+          - Added transition frames for a smoother pop bumper millions animation
+          - Changed some colours for better consistency
+          - Ate some rocks

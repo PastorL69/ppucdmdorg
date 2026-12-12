@@ -1,0 +1,15 @@
+# The Serum author Boroka on ppucdmd.org: the profile, then the colorizations Boroka is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: Boroka
+vpu: 56302-boroka
+avatar: { image: assets/img/authors/boroka.webp }
+color: "#a66bff"
+background: neon
+
+colorizations:
+  - { game: BioLab, maker: Zen Studios, year: 2010, rom: none, version: 1.0.0, updated: 2025-03-14, note: Zen Pinball table, vpu: 24492-zen-biolab-colorization-serum-v2 }
+  - { game: Sorcerer's Lair, maker: Zen Studios, year: 2011, rom: none, version: 1.0.0, updated: 2024-12-30, note: Zen Pinball table, vpu: 22836-zen-sorcerers-lair-colorization-serum-v2 }
+  - { game: Playboy, maker: Stern, year: 2002, rom: playboys, version: 1.0.1, updated: 2024-04-03, vpu: 19326-playboy-stern-2002-serum-colorization }
+  - { game: Grease, maker: Original, year: 2023, rom: elvis, version: 1.0.0, updated: 2023-12-30, note: Elvis re-imagining, vpu: 17835-grease-original-2023-serum-colorization-elvis-re-imagining }
+  - { game: Elvis, maker: Stern, year: 2004, rom: elvis, version: 1.0.1, updated: 2023-12-30, vpu: 16587-elvis-stern-2004-serum-colorization }

@@ -1,11 +1,16 @@
 {% extends "main.html" %}
 {% import "partials/serum.html" as serum with context %}
 
-{#- The profile form: the author fills it in with a live preview, then sends it as a GitHub issue (or
-    copies the YAML). Nothing is stored or sent by this page itself. #}
+{#- /serum/authors/edit/. With `serum_links.portal_api` set (mkdocs.yml): the author portal
+    (partials/portal.html, assets/js/portal.js), where an author signs in with GitHub and changes their
+    profile and colorizations. Without it: the profile form below, which the author fills in with a live
+    preview and sends as a GitHub issue (or copies the YAML); nothing is stored or sent by it. #}
 {% block content %}
 {%- set s = config.extra.serum %}
 {%- set links = config.extra.serum_links %}
+{%- if links.portal_api %}
+{% include "partials/portal.html" %}
+{%- else %}
 <div class="wrap page serum-page">
   <header class="page-head">
     <p class="kicker">{{ page.meta.kicker or 'Serum' }}</p>
@@ -148,8 +153,13 @@
   'requestUrl': links.profile_requests,
   'vpuProfile': links.vpu_profile
 } | tojson }}</script>
+{%- endif %}
 {% endblock %}
 
 {% block scripts %}
+{%- if config.extra.serum_links.portal_api %}
+<script src="{{ 'assets/js/portal.js' | url }}" defer></script>
+{%- else %}
 <script src="{{ 'assets/js/serum-edit.js' | url }}" defer></script>
+{%- endif %}
 {% endblock %}

@@ -1,0 +1,20 @@
+# The Serum author Kraken on ppucdmd.org: the profile, then the colorizations Kraken is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: Kraken
+vpu: 35517-kraken
+avatar: { image: assets/img/authors/kraken.webp }
+color: "#ff4b4b"
+background: lava
+
+colorizations:
+  - { game: Lethal Weapon 3, maker: Data East, year: 1992, rom: lw3_208, version: 1.0.0, updated: 2026-07-09, vpu: 31120-lethal-weapon-3-serum-colorization }
+  - { game: The Sopranos, maker: Stern, year: 2005, rom: sopranos, version: 1.0.1, updated: 2026-03-03, vpu: 25708-sopranos-serum-colorization }
+  - { game: The X-Files, maker: Sega, year: 1997, rom: xfiles, version: 1.0.1, updated: 2026-02-25, vpu: 29161-sega-x-files-serum-dmd-colorization }
+  - { game: Taito table pack, maker: Taito, rom: multiple, version: 1.0.0, updated: 2025-09-16, note: Several Taito machines in one pack, vpu: 26751-taito-multi-table-pack-serum-colorization }
+  - { game: Star Wars Trilogy, maker: Sega, year: 1997, rom: swtril43, version: 1.0.2, updated: 2025-08-23, note: OG / purist edition, vpu: 26575-star-wars-trilogy-serum-ogpurist-edition }
+  - { game: Williams System 4 & 6 pack, maker: Williams, rom: multiple, version: 1.0.1, updated: 2024-12-31, note: Several System 4 and 6 machines in one pack, vpu: 22901-williams-system-46-serum-pack }
+  - { game: Attack from Mars, maker: Bally, year: 1995, rom: afm_113b, version: "2.0", updated: 2024-12-30, vpu: 19896-attack-from-mars-serum-colorization }
+  - { game: GoldenEye, maker: Sega, year: 1996, rom: gldneye, version: 1.0.0, updated: 2024-12-12, vpu: 22636-goldeneye-serum-colorization }
+  - { game: Breakshot, maker: Capcom, year: 1996, rom: bsv103, version: "1.01", updated: 2024-10-03, vpu: 20470-breakshot-serum-colorization }
+  - { game: Cue Ball Wizard, maker: Gottlieb, year: 1992, rom: cueball, version: 1.0.0, updated: 2023-08-05, colors: 64 colors, vpu: 13580-cue-ball-wizard-gottlieb-1992-dmd-64-colors-serum-colorization }

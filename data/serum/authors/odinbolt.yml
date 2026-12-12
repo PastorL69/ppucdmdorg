@@ -1,0 +1,12 @@
+# The Serum author OdinBolt on ppucdmd.org: the profile, then the colorizations OdinBolt is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: OdinBolt
+vpu: 24633-odinbolt
+avatar: bolt
+color: "#3ee8ff"
+background: sunset
+
+colorizations:
+  - { game: Apollo 13, maker: Sega, year: 1995, rom: apollo13, version: 1.0.1, updated: 2026-06-02, vpu: 24973-apollo-13-sega-1995-v101 }
+  - { game: "24", maker: Stern, year: 2009, rom: twenty4_150, version: 1.0.1, updated: 2025-04-20, vpu: 20738-24-stern-2009-serum-colorization-v101 }

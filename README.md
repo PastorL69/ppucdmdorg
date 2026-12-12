@@ -16,6 +16,7 @@ selling the displays.
 | `/serum/colorizations/` | All colorizations (`pages/serum/colorizations.md`, `theme/serum-list.html`) |
 | `/serum/colorizations/<slug>/` | One colorization with its screenshots (generated, `theme/serum-colorization.html`) |
 | `/serum/authors/`, `/serum/authors/<id>/` | Colorization authors and their profiles (generated, `theme/serum-author*.html`) |
+| `/serum/authors/edit/` | The author portal, or a form for a GitHub issue until it is set up (`theme/serum-edit.html`, [portal/README.md](portal/README.md)) |
 | `/about/` | About (`pages/about.md`) |
 | `/distributors/` | Distributors (`pages/distributors.md`, `theme/distributors.html`) |
 | `/firmware/` | Docs: firmware & updates, with `rev3/` and `legacy/` guides (`pages/firmware/`, `theme/firmware.html`) |
@@ -25,6 +26,7 @@ The site is commercial, so EU law requires the Imprint and Privacy pages. Their 
 `mkdocs.yml` under `extra.legal`; the deploy fails while one of them is still `TODO`. Keep the site free of
 third-party requests (fonts, embeds, analytics): fonts are served from `theme/assets/fonts/`, so the
 Privacy page can say no data goes to third parties. Adding any external service means updating that page.
+The author portal is the one exception: the Privacy page describes it while `PORTAL_API` is set.
 
 The site is built with [MkDocs](https://www.mkdocs.org/) and its own small theme in `theme/`. Pages are
 Markdown files in `pages/`. The display variants, the distributors and the header navigation are data in
@@ -32,8 +34,10 @@ Markdown files in `pages/`. The display variants, the distributors and the heade
 Distributor logos go into `theme/assets/img/distributors/`, dot matrix frames (`.raw`) into
 `theme/assets/dmd/`.
 
-The Serum colorizations and their authors are in `data/serum.yml`; `hooks/serum.py` reads it and generates
-the author, colorization and display pages. A colorization's backglass picture is
+Each Serum author has a file `data/serum/authors/<id>.yml` with their profile and the colorizations they are
+the main author of; `data/serum.yml` explains the fields and holds the licenses and defaults. `hooks/serum.py`
+reads them (through `tools/serum_data.py`) and generates the author, colorization and display pages. Authors
+change their own file through the author portal, see [portal/README.md](portal/README.md). A colorization's backglass picture is
 `theme/assets/img/serum/backglass/<name>.webp` (sources in `data/backglass.yml`), its screenshots are
 `theme/assets/img/serum/shots/<slug>/*.webp`, and `displays:` says which displays it is made for.
 

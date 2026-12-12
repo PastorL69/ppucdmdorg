@@ -59,10 +59,13 @@ extra:
     - title: About
       path: about/
 
-  # Serum pages. The colorizations and their authors are in data/serum.yml.
-  # `editor` is the PPUC Colorizing DMD editor; `profile_requests` is where the profile form on
-  # /serum/authors/edit/ sends an author's profile, as a new GitHub issue.
+  # Serum pages. The colorizations and their authors are in data/serum.yml and data/serum/authors/.
+  # `editor` is the PPUC Colorizing DMD editor. `portal_api` is the address of the author portal worker
+  # (portal/README.md), from the repo variable PORTAL_API: with it, /serum/authors/edit/ is the author
+  # portal (sign in with GitHub, change your profile and colorizations); without it, a profile form that
+  # sends the profile as a new GitHub issue at `profile_requests`.
   serum_links:
+    portal_api: !ENV [PORTAL_API, ""]
     editor: https://github.com/PPUC/PPUC-Colorizing-DMD
     editor_releases: https://github.com/PPUC/PPUC-Colorizing-DMD/releases
     libserum: https://github.com/PPUC/libserum

@@ -1,0 +1,213 @@
+{#- The author portal (/serum/authors/edit/), included by serum-edit.html when `serum_links.portal_api`
+    is set. An author signs in with GitHub (through the portal worker, portal/worker.js), changes their
+    profile and colorizations, and publishes. assets/js/portal.js does the work: it starts from
+    /serum/portal-data.json (written by hooks/serum.py) and shows one of the views below. #}
+{%- set s = config.extra.serum %}
+{%- set links = config.extra.serum_links %}
+{%- set gh_icon %}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>{% endset %}
+<div class="wrap page serum-page portal" data-portal data-api="{{ links.portal_api }}"
+     data-data="{{ 'serum/portal-data.json' | url }}" data-root="{{ base_url }}/">
+  <header class="page-head">
+    <p class="kicker">{{ page.meta.kicker or 'Serum' }}</p>
+    <h1>Author portal</h1>
+    <p class="page-lead">Your profile and your colorizations on ppucdmd.org. Change them here, add a new
+      version or a new colorization, and publish.</p>
+  </header>
+  {{ serum.subnav('edit') }}
+
+  <noscript><p class="soon">The author portal needs JavaScript. You can also send your changes to us on <a href="{{ config.extra.discord }}">Discord</a>.</p></noscript>
+
+  <p class="portal-loading" data-view="loading" hidden><span class="portal-spinner" aria-hidden="true"></span> Loading&hellip;</p>
+
+  {#- Signed out. #}
+  <section class="portal-signin" data-view="signin" hidden>
+    <div class="portal-card portal-card--center">
+      <h2>Sign in with GitHub</h2>
+      <p class="portal-signin-error" data-signin-error role="alert" hidden></p>
+      <p>Your GitHub account tells us who you are. Sign in to change your profile and your colorizations.</p>
+      <a class="btn btn--primary" href="#" data-signin>{{ gh_icon }} Sign in with GitHub</a>
+      <ul class="portal-points">
+        <li>We only learn your GitHub name. You give no access to your account or your repositories.</li>
+        <li>The first time, the PPUC/DMD team checks that the profile is yours. After that, your changes go live within minutes.</li>
+        <li>No GitHub account? <a href="https://github.com/signup" rel="noopener">Make one for free</a>, or send your changes to us on <a href="{{ config.extra.discord }}">Discord</a>.</li>
+      </ul>
+    </div>
+  </section>
+
+  {#- Signed in, but the GitHub account is not linked to an author yet. #}
+  <section class="portal-choose" data-view="choose" hidden>
+    <h2 class="portal-hello">Welcome, @<span data-login></span></h2>
+    <p class="muted">Your GitHub account is not linked to an author profile yet. Is one of these yours, or are you new here?</p>
+    <div class="portal-choose-grid">
+      <form class="portal-card portal-choice" data-claim>
+        <h3>This is my profile</h3>
+        <p>Pick your profile and make your changes. The PPUC/DMD team checks that it is yours, and links it to your GitHub account.</p>
+        <label class="field">
+          <span class="label">Your profile</span>
+          <select name="author" required></select>
+        </label>
+        <button class="btn" type="submit">Continue</button>
+      </form>
+      <div class="portal-card portal-choice">
+        <h3>I&rsquo;m new here</h3>
+        <p>Start a new author profile, and add your colorizations. The PPUC/DMD team checks your first submission.</p>
+        <button class="btn" type="button" data-new>Start a new profile</button>
+      </div>
+    </div>
+    <p class="portal-signout-line"><button class="portal-link" type="button" data-signout>Sign out</button></p>
+  </section>
+
+  {#- The editor. #}
+  <section data-view="editor" hidden>
+    <div class="portal-bar">
+      <span class="dmd-avatar dmd-avatar--md" data-bar-avatar></span>
+      <div class="portal-who">
+        <strong data-bar-name></strong>
+        <span class="muted">Signed in as @<span data-login></span></span>
+      </div>
+      <span class="portal-badge" data-bar-badge></span>
+      <button class="btn btn--sm btn--ghost" type="button" data-signout>Sign out</button>
+    </div>
+
+    <div class="portal-status" data-status role="status" aria-live="polite" hidden></div>
+
+    <div class="edit-layout">
+      <div class="portal-main">
+        <div class="portal-tabs" role="tablist">
+          <button type="button" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="true" data-tab="profile">Profile</button>
+          <button type="button" role="tab" id="tab-cols" aria-controls="panel-cols" aria-selected="false" data-tab="cols">Colorizations <span class="portal-count" data-cols-count></span></button>
+        </div>
+
+        <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" data-panel="profile">
+          <form class="edit-form" autocomplete="off" data-profile-form>
+            <fieldset>
+              <legend>Who you are</legend>
+              <label class="field">
+                <span class="label">Name on the site</span>
+                <input name="name" maxlength="32" required>
+              </label>
+              <label class="field">
+                <span class="label">Also known as <small>(optional, separate with commas)</small></span>
+                <input name="aka" maxlength="120">
+              </label>
+              <label class="field">
+                <span class="label">About you <small>(optional, up to 300 characters)</small></span>
+                <textarea name="bio" rows="3" maxlength="300"></textarea>
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <legend>Avatar</legend>
+              <div class="picker picker--avatar" role="radiogroup" aria-label="Avatar">
+                <label class="pick pick--picture" title="Your own picture" data-picture-pick>
+                  <input type="radio" name="avatar" value="picture">
+                  <span class="dmd-avatar dmd-avatar--md" data-picture-preview><span class="portal-plus" aria-hidden="true">+</span></span>
+                </label>
+                {%- for p in s.avatar_presets %}
+                <label class="pick" title="{{ p | capitalize }}">
+                  <input type="radio" name="avatar" value="{{ p }}">
+                  <span class="dmd-avatar dmd-avatar--md" data-preset="{{ p }}">{{ serum_preset(p, 'var(--accent)', 'AB') }}</span>
+                </label>
+                {%- endfor %}
+              </div>
+              <label class="portal-file">
+                <input type="file" accept="image/png,image/jpeg,image/webp" data-avatar-file>
+                <span class="btn btn--sm">Upload your own picture</span>
+                <span class="field-hint">Square works best, at least 256&times;256.</span>
+              </label>
+
+              <span class="label">Colour</span>
+              <div class="picker picker--color" role="radiogroup" aria-label="Colour">
+                {%- for c in s.colors %}
+                <label class="pick pick--swatch" style="--swatch: {{ c }}">
+                  <input type="radio" name="color" value="{{ c }}">
+                  <span class="swatch"></span>
+                </label>
+                {%- endfor %}
+                <label class="pick pick--custom" title="Any colour">
+                  <input type="radio" name="color" value="custom">
+                  <input type="color" name="custom_color" value="#3ee8ff" aria-label="Your own colour">
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Banner</legend>
+              <div class="picker picker--bg" role="radiogroup" aria-label="Banner">
+                {%- for b in s.backgrounds %}
+                <label class="pick pick--bg" title="{{ b | capitalize }}">
+                  <input type="radio" name="background" value="{{ b }}">
+                  <span class="serum-bg serum-bg--{{ b }}"></span>
+                  <small>{{ b | capitalize }}</small>
+                </label>
+                {%- endfor %}
+              </div>
+              <p class="field-hint" data-bg-picture hidden>Your profile has a banner picture of its own. Pick one of these to replace it.</p>
+            </fieldset>
+
+            <fieldset>
+              <legend>Links</legend>
+              <label class="field">
+                <span class="label">Donation link <small>(PayPal, Ko-fi, Buy Me a Coffee, ...)</small></span>
+                <input name="donate" type="url" placeholder="https://" inputmode="url">
+              </label>
+              <label class="field">
+                <span class="label">Website</span>
+                <input name="website" type="url" placeholder="https://" inputmode="url">
+              </label>
+              <label class="field">
+                <span class="label">VPUniverse profile</span>
+                <input name="vpu" placeholder="https://vpuniverse.com/profile/...">
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <legend>Your colorizations</legend>
+              <label class="field">
+                <span class="label">License <small>(for your colorizations that do not set their own)</small></span>
+                <select name="license" data-license-select></select>
+              </label>
+            </fieldset>
+          </form>
+        </div>
+
+        <div id="panel-cols" role="tabpanel" aria-labelledby="tab-cols" data-panel="cols" hidden></div>
+      </div>
+
+      <aside class="edit-side">
+        <div class="edit-preview" aria-live="polite">
+          <p class="label">Preview</p>
+          <div class="preview-card">
+            <div class="preview-banner serum-bg serum-bg--hex" data-preview-banner></div>
+            <span class="dmd-avatar dmd-avatar--lg" data-preview-avatar></span>
+            <p class="preview-name" data-preview-name>Your name</p>
+            <p class="preview-aka" data-preview-aka hidden></p>
+            <p class="preview-bio" data-preview-bio hidden></p>
+            <span class="btn btn--primary btn--sm" data-preview-donate hidden>Buy me a coffee</span>
+          </div>
+        </div>
+
+        <div class="portal-publish">
+          <p class="label">Your changes</p>
+          <ul class="portal-changes" data-changes hidden></ul>
+          <p class="portal-nochanges" data-nochanges>No changes yet.</p>
+          <label class="field" data-note-field hidden>
+            <span class="label">A note for the team <small>(optional)</small></span>
+            <textarea name="note" rows="3" maxlength="1000" data-note></textarea>
+          </label>
+          <button class="btn btn--primary btn--block" type="button" data-publish disabled>Publish</button>
+          <p class="field-hint" data-publish-hint></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+{#- Data for portal.js that is not in portal-data.json: the avatar drawings and links. #}
+<script type="application/json" id="portal-config">{{ {
+  'bitmaps': s.avatar_bitmaps,
+  'font': s.font,
+  'discord': config.extra.discord,
+  'vpuProfile': links.vpu_profile,
+  'vpuFile': links.vpu_file
+} | tojson }}</script>

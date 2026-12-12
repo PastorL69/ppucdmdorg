@@ -1,0 +1,11 @@
+# The Serum author SoyGre on ppucdmd.org: the profile, then the colorizations SoyGre is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: SoyGre
+donate: https://ko-fi.com/soylentgreen90897
+avatar: { image: assets/img/authors/soygre.webp }
+color: "#3ee8ff"
+background: ocean
+
+colorizations:
+  - { game: Game of Thrones, maker: Stern, year: 2015, rom: got, version: Not yet released, video: https://youtu.be/U_8ic-G24y4 }

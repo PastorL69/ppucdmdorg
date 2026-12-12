@@ -1,0 +1,11 @@
+# The Serum author jlog06 on ppucdmd.org: the profile, then the colorizations jlog06 is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: jlog06
+vpu: 10306-jlog06
+avatar: alien
+color: "#3ee8ff"
+background: ocean
+
+colorizations:
+  - { game: Star Trek 25th Anniversary, maker: Data East, year: 1991, rom: trek_201, displays: [128x16], version: 2.0.0, updated: 2026-02-19, vpu: 28320-star-trek-25-th-data-east }

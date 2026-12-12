@@ -1,0 +1,13 @@
+# The Serum author FrankRT on ppucdmd.org: the profile, then the colorizations FrankRT is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: FrankRT
+aka: [FrankT]
+vpu: 2201-frankrt
+avatar: { image: assets/img/authors/frankrt.webp }
+color: "#5dffb0"
+background: neon
+
+colorizations:
+  - { game: Mary Shelley's Frankenstein, maker: Sega, year: 1995, rom: frankst, displays: [192x64], version: "1.12", updated: 2026-12-02, vpu: 26193-mary-shelleys-frankenstein-serum }
+  - { game: The Lord of the Rings, maker: Stern, year: 2003, rom: lotr, version: 1.0.0, updated: 2026-11-16, vpu: 33045-the-lord-of-the-rings-stern-2003-serum-format }

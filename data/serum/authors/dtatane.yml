@@ -1,0 +1,14 @@
+# The Serum author Dtatane on ppucdmd.org: the profile, then the colorizations Dtatane is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: Dtatane
+vpu: 30013-dtatane
+avatar: { image: assets/img/authors/dtatane.webp }
+color: "#ff8a1c"
+background: amber
+
+colorizations:
+  - { game: Scared Stiff, maker: Bally, year: 1996, rom: ss_15, version: "1.2", updated: 2026-10-14, colors: 64 colors, vpu: 13489-scared-stiff-bally-1996-dmd-64-colors-serum-format }
+  - { game: Champion Pub, maker: Bally, year: 1998, rom: cp_16, version: "1.2", updated: 2026-09-29, colors: 64 colors, note: "Remaster, multi-language", vpu: 13968-champion-pub-bally-1998-dmd-64-colors-serum-remaster-multi-language }
+  - { game: Street Fighter II, maker: Gottlieb, year: 1993, rom: sfight2, version: 1.0.1, updated: 2026-07-24, vpu: 30986-street-fighter-ii-sf2-serum-color-file }
+  - { game: Stargate, maker: Gottlieb, year: 1995, rom: stargat5, version: "1.1", updated: 2026-07-23, colors: 65K colors, note: Multi-language, vpu: 31156-stargate-serum-colorization-65k-multi-language }

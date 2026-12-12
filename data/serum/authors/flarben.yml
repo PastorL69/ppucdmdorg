@@ -1,0 +1,13 @@
+# The Serum author Flarben on ppucdmd.org: the profile, then the colorizations Flarben is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: Flarben
+aka: [Flab]
+vpu: 40536-flarben
+avatar: { image: assets/img/authors/flarben.webp }
+color: "#ffe31a"
+background: lava
+
+colorizations:
+  - { game: Ripley's Believe It or Not!, maker: Stern, year: 2004, rom: ripleys, version: 1.0.0, updated: 2026-02-01, vpu: 28595-ripleys-believe-it-or-notstern-2004 }
+  - { game: Doctor Who, maker: Bally, year: 1992, rom: dw_l2, version: 2.1.0, updated: 2026-01-18, colors: HD, vpu: 17586-doctor-who-bally-1992-hd-serum-colorization }

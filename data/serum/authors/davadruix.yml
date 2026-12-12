@@ -1,0 +1,12 @@
+# The Serum author Davadruix on ppucdmd.org: the profile, then the colorizations Davadruix is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: Davadruix
+vpu: 22190-davadruix
+avatar: { image: assets/img/authors/davadruix.webp }
+color: "#ffe31a"
+background: ocean
+
+colorizations:
+  - { game: Star Wars, maker: Data East, year: 1992, rom: stwr_107, version: 1.0.0, updated: 2026-08-12, vpu: 31403-star-wars-data-east-1992-serum-colorisation }
+  - { game: Big Bang Bar, maker: Capcom, year: 1996, rom: bbb109, version: "2.0", updated: 2026-01-20, vpu: 23550-big-bang-bar-capcom-1996 }

@@ -1,0 +1,12 @@
+# The Serum author Andrew on ppucdmd.org: the profile, then the colorizations Andrew is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: Andrew
+aka: [Terranigma]
+vpu: 34002-terranigma
+avatar: { image: assets/img/authors/andrew.webp }
+color: "#a66bff"
+background: neon
+
+colorizations:
+  - { game: Teenage Mutant Ninja Turtles, maker: Data East, year: 1991, rom: tmnt_104, displays: [128x16], version: Not yet released }

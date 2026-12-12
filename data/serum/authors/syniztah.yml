@@ -1,0 +1,13 @@
+# The Serum author Syniztah on ppucdmd.org: the profile, then the colorizations Syniztah is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: Syniztah
+vpu: 56032-syniztah
+avatar: { image: assets/img/authors/syniztah.webp }
+color: "#ff3fa4"
+background: sunset
+
+colorizations:
+  - { game: South Park, maker: Sega, year: 1999, rom: sprk_103, version: 1.0.0, updated: 2026-10-17, vpu: 32547-south-park-sega-1999-serum-format }
+  - { game: Sharkey's Shootout, maker: Stern, year: 2000, rom: shrkysht, version: 1.1.2, updated: 2026-10-02, vpu: 31379-sharkeys-shootout-stern-2000-serum-format }
+  - { game: Harley-Davidson, maker: Sega, year: 1999, rom: harl_a30, version: 1.0.0, updated: 2026-10-02, vpu: 32364-harley-davidson-sega-1999-serum-format }

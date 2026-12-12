@@ -1,0 +1,207 @@
+name: Author portal
+
+# Submissions of the author portal (/serum/authors/edit/). The portal worker (portal/worker.js) puts a
+# submission on the branch portal/<login> (portal/request.json and the uploaded pictures) and opens a pull
+# request. This workflow
+# - applies it to the data (tools/portal_apply.py), builds the site with it, and commits the result to the
+#   branch; then, for a verified author, merges it (the site is deployed by deploy.yml), and otherwise
+#   labels it "portal: review" for a maintainer to merge or close;
+# - when the pull request is closed: publishes the uploaded colorization files (draft releases) if it was
+#   merged, or deletes them;
+# - once a day: deletes uploaded files that were never sent with a submission.
+#
+# Needs the "Author portal" GitHub App (see portal/README.md): the repo variable PORTAL_APP_ID and the
+# secret PORTAL_APP_PRIVATE_KEY. Its token is used to commit and merge, so that the merge starts deploy.yml
+# (a merge with the workflow's own token would not).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portal-${{ github.event.pull_request.number || 'cleanup' }}
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: >-
+      github.event_name == 'pull_request' && github.event.action != 'closed' &&
+      startsWith(github.head_ref, 'portal/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - name: Token of the Author portal app
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.PORTAL_APP_ID }}
+          private-key: ${{ secrets.PORTAL_APP_PRIVATE_KEY }}
+
+      # Only a commit of the portal worker has a submission; the commit this job makes has none.
+      - name: Is there a submission?
+        id: todo
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/contents/portal/request.json?ref=$HEAD_SHA" --silent 2>/dev/null; then
+            echo "apply=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "apply=no" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.todo.outputs.apply == 'yes'
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ steps.app.outputs.token }}
+          fetch-depth: 0
+
+      # The worker only adds portal/: anything else on the branch is not a portal submission.
+      - name: Check the branch
+        if: steps.todo.outputs.apply == 'yes'
+        run: |
+          base=$(git merge-base origin/main HEAD)
+          other=$(git diff --name-only "$base" HEAD | grep -v '^portal/' || true)
+          if [ -n "$other" ]; then
+            echo "::error::A portal branch may only change portal/, not: $other"
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.todo.outputs.apply == 'yes'
+        with:
+          python-version: '3.x'
+
+      - name: Install
+        if: steps.todo.outputs.apply == 'yes'
+        run: pip install -r requirements.txt pillow
+
+      - name: Apply the submission
+        id: apply
+        if: steps.todo.outputs.apply == 'yes'
+        run: |
+          set +e
+          python tools/portal_apply.py --result "$RUNNER_TEMP/result.json" --summary "$RUNNER_TEMP/summary.md"
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          python -c "import json,sys; print('auto=' + ('yes' if json.load(open(sys.argv[1])).get('auto') else 'no'))" "$RUNNER_TEMP/result.json" >> "$GITHUB_OUTPUT"
+
+      - name: Build the site with it
+        id: build
+        if: steps.apply.outputs.status == '0'
+        continue-on-error: true
+        run: mkdocs build
+
+      - name: Commit, then publish or wait for a review
+        if: steps.todo.outputs.apply == 'yes'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          STATUS: ${{ steps.apply.outputs.status }}
+          AUTO: ${{ steps.apply.outputs.auto }}
+          BUILD: ${{ steps.build.outcome }}
+        run: |
+          summary="$RUNNER_TEMP/summary.md"
+          label() { gh label create "$1" --color "$2" --description "$3" --force >/dev/null 2>&1 || true; }
+          label "portal: review" FBCA04 "Author portal: waits for a maintainer"
+          label "portal: publishing" 0E8A16 "Author portal: a verified author's change, merged automatically"
+          label "portal: refused" B60205 "Author portal: the submission could not be applied"
+          unlabel() { gh pr edit "$PR" --remove-label "$1" >/dev/null 2>&1 || true; }
+
+          if [ "$STATUS" != "0" ]; then
+            gh pr comment "$PR" --body-file "$summary"
+            gh pr edit "$PR" --add-label "portal: refused"
+            gh pr close "$PR" --delete-branch
+            exit 0
+          fi
+
+          bot_id=$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+          rm -rf site
+          git add -A
+          git commit -q -m "Author portal: apply the submission"
+          git push -q origin "HEAD:$BRANCH"
+
+          if [ "$BUILD" != "success" ]; then
+            printf '\n**The site could not be built with this change**, so it waits for a review. See the log of this check.\n' >> "$summary"
+            AUTO=no
+          fi
+          if [ "$AUTO" = "yes" ]; then
+            unlabel "portal: review"
+            gh pr edit "$PR" --add-label "portal: publishing"
+            gh pr comment "$PR" --body-file "$summary"
+            title=$(gh pr view "$PR" --json title --jq .title)
+            gh pr merge "$PR" --squash --delete-branch --subject "$title" --body "Merged by the author portal: the author is verified."
+          else
+            unlabel "portal: publishing"
+            gh pr edit "$PR" --add-label "portal: review"
+            gh pr comment "$PR" --body-file "$summary"
+          fi
+
+  releases:
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'closed' &&
+      startsWith(github.head_ref, 'portal/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BODY: ${{ github.event.pull_request.body }}
+      MERGED: ${{ github.event.pull_request.merged }}
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # An uploaded file is published only if the merged data links to it; otherwise it is deleted.
+      - name: Publish or delete the uploaded files
+        run: |
+          ids=$(printf '%s' "$BODY" | grep -o 'portal-releases: [0-9,]*' | head -1 | sed 's/portal-releases: //' | tr ',' ' ')
+          for id in $ids; do
+            tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq .tag_name 2>/dev/null) || continue
+            if [ "$MERGED" = "true" ] && grep -rqF "/releases/download/$tag/" data/serum/authors; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -f make_latest=false >/dev/null
+              echo "Published $tag"
+            else
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id" >/dev/null
+              echo "Deleted $tag"
+            fi
+          done
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" >/dev/null 2>&1 || true
+
+  cleanup:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Delete uploads that were never sent
+        run: |
+          keep=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --json headRefName,body \
+            --jq '.[] | select(.headRefName | startswith("portal/")) | .body' \
+            | grep -o 'portal-releases: [0-9,]*' | sed 's/portal-releases: //' | tr ',' '\n' | sort -u)
+          cutoff=$(date -u -d '2 days ago' +%s)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft and (.tag_name | startswith("serum/"))) | "\(.id) \(.created_at)"' |
+          while read -r id created; do
+            if printf '%s\n' "$keep" | grep -qx "$id"; then continue; fi
+            if [ "$(date -u -d "$created" +%s)" -lt "$cutoff" ]; then
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id" >/dev/null && echo "Deleted draft $id"
+            fi
+          done
