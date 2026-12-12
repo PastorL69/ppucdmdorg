@@ -20,7 +20,7 @@
         <div class="author-id">
           <p class="kicker">Colorization author</p>
           <h1>{{ a.name }}</h1>
-          {%- if a.aka %}<p class="author-aka">Also known as {{ a.aka | join(', ') }}</p>{% endif %}
+          {%- if a.aka %}<p class="author-aka">Also known as {% if a.aka | length > 1 %}{{ a.aka[:-1] | join(', ') }} and {% endif %}{{ a.aka[-1] }}</p>{% endif %}
           <ul class="author-facts">
             <li><strong>{{ a.works | length }}</strong> {{ 'colorization' if a.works | length == 1 else 'colorizations' }}</li>
             {%- if a.latest %}<li>Latest update <time datetime="{{ a.latest }}">{{ a.latest }}</time></li>{% endif %}
@@ -28,12 +28,7 @@
           </ul>
         </div>
         <div class="author-actions">
-          {%- if a.donate %}
-          <a class="btn btn--primary" href="{{ a.donate }}" rel="noopener">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.3h2c.7-1.2 2.2-2.3 4.3-2.3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
-            Support {{ a.name }}
-          </a>
-          {%- endif %}
+          {{ serum.donate(a) }}
           {%- if a.website %}<a class="btn" href="{{ a.website }}" rel="noopener">Website</a>{% endif %}
           {%- if a.github %}<a class="btn" href="https://github.com/{{ a.github }}" rel="noopener">GitHub</a>{% endif %}
           {%- if a.vpu %}<a class="btn" href="{{ links.vpu_profile ~ a.vpu ~ '/' }}" rel="noopener">VPUniverse</a>{% endif %}
@@ -46,7 +41,7 @@
       <section class="profile-works" aria-labelledby="works-title">
         <div class="section-row">
           <h2 id="works-title" class="section-title section-title--sm">Colorizations by {{ a.name }}</h2>
-          <a class="more-link" href="{{ 'serum/colorizations/' | url }}?author={{ a.id }}">In the full list &rarr;</a>
+          <a class="more-link" href="{{ 'serum/colorizations/' | url }}?author={{ a.id }}">View in the list &rarr;</a>
         </div>
         <div class="work-grid">
           {%- for c in a.works %}

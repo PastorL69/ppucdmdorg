@@ -142,13 +142,12 @@
     el("[data-preview-name]").textContent = name || "Your name";
     var aka = val("aka");
     el("[data-preview-aka]").hidden = !aka;
-    el("[data-preview-aka]").textContent = aka ? "also " + aka : "";
+    el("[data-preview-aka]").textContent = aka ? "Also known as " + aka : "";
     var bio = val("bio");
     el("[data-preview-bio]").hidden = !bio;
     el("[data-preview-bio]").textContent = bio;
     var donate = val("donate");
     el("[data-preview-donate]").hidden = !donate;
-    el("[data-preview-donate]").textContent = "Support " + (name || "me");
 
     // Links must be web addresses; mark bad ones.
     ["donate", "website"].forEach(function (k) {

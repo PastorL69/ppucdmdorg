@@ -84,8 +84,8 @@
           </td>
           <td class="col-rom" data-label="ROM">{% if c.rom and c.rom not in ['multiple', 'none'] %}<code>{{ c.rom }}</code>{% elif c.rom == 'multiple' %}<span class="muted">Several</span>{% else %}<span class="muted">&mdash;</span>{% endif %}</td>
           <td class="col-authors" data-label="Author">{% for a in c.author_list %}{{ serum.author_link(a) }}{% endfor %}</td>
-          <td class="col-version" data-label="Version">{{ c.version }}</td>
-          <td class="col-date" data-label="Updated"><time datetime="{{ c.updated }}">{{ c.updated }}</time></td>
+          <td class="col-version" data-label="Version">{% if c.version %}{{ c.version }}{% else %}<span class="muted">&mdash;</span>{% endif %}</td>
+          <td class="col-date" data-label="Updated">{% if c.updated %}<time datetime="{{ c.updated }}">{{ c.updated }}</time>{% else %}<span class="muted">&mdash;</span>{% endif %}</td>
           <td class="col-dl">{{ serum.download(c) }}</td>
         </tr>
         {%- endfor %}

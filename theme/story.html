@@ -21,11 +21,15 @@
     {%- if page.meta.people %}
     <ul class="founders">
       {%- for f in page.meta.people %}
-      <li class="founder">
+      <li>
+        {#- With an `author`, the whole card links to their profile page on the Serum pages. #}
+        {%- if f.author %}<a class="founder founder--link" href="{{ ('serum/authors/' ~ f.author ~ '/') | url }}">{% else %}<div class="founder">{% endif %}
         <img class="founder-photo" src="{{ (f.photo or 'assets/img/profile.svg') | url }}" alt="" width="88" height="88" loading="lazy">
         <span class="founder-name">{{ f.name }}</span>
         {%- if f.role %}<span class="founder-role">{{ f.role }}</span>{% endif %}
         {%- if f.text %}<span class="founder-text">{{ f.text }}</span>{% endif %}
+        {%- if f.author %}<span class="founder-more">Profile <span aria-hidden="true">&rarr;</span></span>{% endif %}
+        {%- if f.author %}</a>{% else %}</div>{% endif %}
       </li>
       {%- endfor %}
     </ul>

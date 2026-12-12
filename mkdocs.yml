@@ -43,6 +43,11 @@ extra:
   github: https://github.com/PPUC
   ppuc: https://ppuc.org
 
+  # Donation pages of the people behind PPUC/DMD. Markus's is linked from the footer ("buy him a
+  # coffee"); leave it out to show no link there.
+  donate:
+    markus: https://ko-fi.com/mk47_
+
   # Header navigation. Paths are relative to the site root.
   nav_links:
     - title: Displays
@@ -81,7 +86,7 @@ extra:
     - id: 128x16
       width: 128
       height: 16
-      summary: The low, wide display of the early Data East dot matrix machines, such as Star Trek 25th Anniversary.
+      summary: The narrow, wide display used in the first 5 Data East dot matrix machines.
       photos:
         - assets/img/lineup/128x16.webp
       gallery:
@@ -100,7 +105,7 @@ extra:
       width: 192
       height: 64
       src: assets/dmd/ppucdmd-192x64.raw
-      summary: The large display of a few Sega machines from the mid-nineties, such as Mary Shelley's Frankenstein.
+      summary: The larger display used in Sega machines from the mid-nineties.
       photos:
         - assets/img/lineup/192x64-ppucdmd.webp
       gallery:
@@ -110,7 +115,7 @@ extra:
     - id: 256x64
       width: 256
       height: 64
-      summary: Twice the resolution of 128x32 in both directions. It shows 128x32 games scaled up, and the HD colorizations made at 256x64 in full detail.
+      summary: "Twice the resolution of 128x32 in both directions: the most immersive experience."
       photos:
         - assets/img/lineup/256x64.webp
       gallery:

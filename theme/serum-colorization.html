@@ -10,21 +10,57 @@
 {%- set c = s.by_slug[page.meta.colorization] %}
 {%- set lead = c.author_list[0] %}
 {%- set vpu = (links.vpu_file ~ c.vpu ~ '/') if c.vpu else '' %}
-{%- set names = c.author_list | map(attribute='name') | join(' and ') %}
 <div class="wrap page cz-page" style="--accent: {{ lead.color }}">
   <a class="crumb" href="{{ 'serum/colorizations/' | url }}">&larr; All colorizations</a>
 
   <header class="cz-hero">
-    <div class="cz-glass">{{ serum.backglass(c, cls="glass--hero") }}</div>
+    <div class="cz-media">
+      <div class="cz-glass">{{ serum.backglass(c, cls="glass--hero") }}</div>
+      {#- The media of the page as thumbnails: the backglass (shown above) and the video. The video is a
+          link to YouTube, not an embed, so the page itself makes no request to a third party. #}
+      {%- set play %}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg>{% endset %}
+      <ul class="cz-thumbs" aria-label="Media">
+        <li class="cz-thumb is-active" title="Backglass">{{ serum.backglass(c, small=true) }}</li>
+        {%- if c.video %}
+        <li class="cz-thumb cz-thumb--video">
+          <a href="{{ c.video }}" target="_blank" rel="noopener" title="Watch the video on YouTube">
+            {%- if c.video_thumb %}
+            <img class="cz-thumb-img" src="{{ c.video_thumb | url }}" alt="" width="288" height="216" loading="lazy" decoding="async">
+            {%- else %}
+            {{ serum.backglass(c, small=true) }}
+            {%- endif %}
+            <span class="cz-thumb-label">{{ play }}<span>Video</span></span>
+            <span class="visually-hidden">Watch the video of the {{ c.game }} colorization on YouTube</span>
+          </a>
+        </li>
+        {%- else %}
+        <li class="cz-thumb cz-thumb--soon" title="Video coming soon">
+          {{ play }}
+          <span>Video soon</span>
+        </li>
+        {%- endif %}
+      </ul>
+    </div>
     <div class="cz-intro">
       <p class="kicker">Serum colorization</p>
       <h1>{{ c.game }}</h1>
       <p class="cz-maker">{{ c.maker }}{% if c.year %} &middot; {{ c.year }}{% endif %}</p>
-      <ul class="work-tags">
-        {%- if c.rom and c.rom not in ['multiple', 'none'] %}<li class="tag tag--rom" title="ROM">{{ c.rom }}</li>{% endif %}
-        {%- if c.colors %}<li class="tag">{{ c.colors }}</li>{% endif %}
-        <li class="tag tag--plain">v{{ c.version }}</li>
-      </ul>
+      {%- if c.highlight %}
+      {#- The important part of the description, next to the title so it is read first: set off by the author's colour. #}
+      <p class="cz-highlight">{{ c.highlight }}</p>
+      {%- endif %}
+      {#- Right under the title: the colours, and how fresh the file is. #}
+      <div class="cz-meta">
+        {%- if c.colors %}
+        <ul class="work-tags"><li class="tag">{{ c.colors }}</li></ul>
+        {%- endif %}
+        {%- if c.updated %}
+        <p class="cz-updated">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+          Last updated <time datetime="{{ c.updated }}">{{ c.updated_text }}</time>
+        </p>
+        {%- endif %}
+      </div>
       {%- if c.note %}<p class="cz-note">{{ c.note }}</p>{% endif %}
 
       <dl class="cz-facts">
@@ -32,27 +68,96 @@
           <dt>{{ 'Authors' if c.author_list | length > 1 else 'Author' }}</dt>
           <dd>{% for a in c.author_list %}{{ serum.author_link(a) }}{% endfor %}</dd>
         </div>
+        {%- if c.rom %}
         <div>
           <dt>ROM</dt>
           <dd>{% if c.rom and c.rom not in ['multiple', 'none'] %}<code>{{ c.rom }}</code>{% elif c.rom == 'multiple' %}Several{% else %}None (not a PinMAME game){% endif %}</dd>
         </div>
+        {%- endif %}
+        {%- if c.version or c.release_notes %}
         <div>
           <dt>Version</dt>
-          <dd>{{ c.version }}, <time datetime="{{ c.updated }}">{{ c.updated }}</time></dd>
+          <dd class="cz-version-dd">
+            {{- c.version }}
+            {%- if c.release_notes %}
+            <button type="button" class="cz-notes-btn" aria-haspopup="dialog" aria-controls="cz-notes">Release notes</button>
+            {%- endif %}
+          </dd>
         </div>
+        {%- endif %}
+        {%- if c.license %}
+        <div>
+          <dt>License</dt>
+          <dd class="cz-license">
+            {%- if c.license.text %}
+            {#- The last word and the "?" stay together, so the "?" never ends up alone on a line. #}
+            {%- set words = c.license.name.split(' ') %}
+            {{ words[:-1] | join(' ') }} <span class="tip-end">{{ words[-1] }}<span class="tip">
+              <button type="button" class="tip-btn" aria-expanded="false" aria-controls="license-tip" aria-label="What does this license mean?">?</button>
+              <span class="tip-box" id="license-tip">{{ c.license.text }}{% if c.license.url %} <a href="{{ c.license.url }}" rel="noopener">Read the license</a>{% endif %}</span>
+            </span></span>
+            {%- else %}
+            {{ c.license.name }}
+            {%- endif %}
+          </dd>
+        </div>
+        {%- endif %}
         <div>
           <dt>Runs on</dt>
           <dd>{{ displays.chips(c.displays) }}</dd>
         </div>
       </dl>
-
+      {%- if c.release_notes %}
+      {#- The release notes: a window over the page with every version, the latest first; long notes scroll
+          inside it. Closed with the cross, Escape, or a click outside it. #}
+      <dialog class="cz-notes" id="cz-notes" aria-labelledby="cz-notes-title">
+        <div class="cz-notes-head">
+          <div>
+            <p class="kicker">Release notes</p>
+            <h2 id="cz-notes-title">{{ c.game }}</h2>
+          </div>
+          <button type="button" class="cz-notes-close" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <ol class="cz-notes-list">
+          {%- for n in c.release_notes %}
+          <li>
+            <p class="cz-release-head"><strong>Version {{ n.version }}</strong>{% if n.date %}<time datetime="{{ n.date }}">{{ n.date_text }}</time>{% endif %}</p>
+            {%- if n.changes %}
+            <ul>
+              {%- for x in n.changes %}<li>{{ x }}</li>{% endfor %}
+            </ul>
+            {%- else %}
+            <p class="cz-release-none">No notes for this version.</p>
+            {%- endif %}
+          </li>
+          {%- endfor %}
+        </ol>
+      </dialog>
+      {%- endif %}
       <div class="cz-actions">
         {{ serum.download(c) }}
         {%- if vpu %}
         <a class="btn btn--sm" href="{{ vpu }}" rel="noopener">On VPUniverse <span aria-hidden="true">&nearr;</span></a>
         {%- endif %}
+        {%- for a in c.donate_authors %}
+        {{ serum.donate(a, small=true) }}
+        {%- endfor %}
       </div>
     </div>
+    {%- if c.description %}
+    {#- The description: on a computer under the thumbnails, cut off after a few lines with "Read more" to show
+        it all; on a phone after the facts and the buttons, in full. #}
+    <div class="cz-desc">
+      <div class="cz-desc-text" id="cz-desc">
+        {%- for para in c.description %}
+        <p>{{ para }}</p>
+        {%- endfor %}
+      </div>
+      <button type="button" class="cz-desc-more" aria-controls="cz-desc" aria-expanded="false" hidden>Read more</button>
+    </div>
+    {%- endif %}
   </header>
 
   {%- if c.shots %}
@@ -70,7 +175,7 @@
       </li>
       {%- endfor %}
     </ul>
-    <p class="shot-credit">Screenshots by {{ names }}, from {{ 'their' if c.author_list | length > 1 else 'the' }} release on VPUniverse.</p>
+    <p class="shot-credit">Screenshots by {{ c.released_by.name }} from their release on VPUniverse.</p>
   </section>
   {%- elif vpu %}
   <section class="serum-section" aria-labelledby="shots-title">
@@ -90,15 +195,21 @@
   </section>
   {%- endif %}
 
-  {%- set more = lead.works | reject('sameas', c) | reject('in', c.siblings) | list %}
+  {#- More by the first author who has other colorizations (the main author, usually). #}
+  {%- set ns = namespace(by=none, more=[]) %}
+  {%- for a in c.author_list %}
+  {%- set others = a.works | reject('sameas', c) | reject('in', c.siblings) | list %}
+  {%- if others and not ns.by %}{% set ns.by = a %}{% set ns.more = others %}{% endif %}
+  {%- endfor %}
+  {%- set more = ns.more %}
   {%- if more %}
   <section class="serum-section" aria-labelledby="more-title">
     <div class="section-row">
-      <h2 id="more-title" class="section-title section-title--sm">More by {{ lead.name }}</h2>
-      <a class="more-link" href="{{ ('serum/authors/' ~ lead.id ~ '/') | url }}">{{ lead.name }}'s profile &rarr;</a>
+      <h2 id="more-title" class="section-title section-title--sm">More by {{ ns.by.name }}</h2>
+      <a class="more-link" href="{{ ('serum/authors/' ~ ns.by.id ~ '/') | url }}">{{ ns.by.name }}'s profile &rarr;</a>
     </div>
     <div class="work-grid">
-      {%- for o in more[:3] %}
+      {%- for o in more %}
       {{ serum.work_card(o) }}
       {%- endfor %}
     </div>
@@ -106,4 +217,62 @@
   {%- endif %}
 </div>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // The "?" next to the license: hover shows it on a desktop; a tap or click opens and closes it.
+  (function () {
+    function close(tip) {
+      tip.classList.remove("is-open");
+      tip.querySelector(".tip-btn").setAttribute("aria-expanded", "false");
+    }
+    document.querySelectorAll(".tip").forEach(function (tip) {
+      var btn = tip.querySelector(".tip-btn");
+      btn.addEventListener("click", function () {
+        var open = !tip.classList.contains("is-open");
+        tip.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+      });
+    });
+    document.addEventListener("click", function (e) {
+      document.querySelectorAll(".tip.is-open").forEach(function (tip) { if (!tip.contains(e.target)) close(tip); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") document.querySelectorAll(".tip.is-open").forEach(close);
+    });
+  })();
+
+  // The description: "Read more" only when the text is longer than what is shown.
+  (function () {
+    var desc = document.querySelector(".cz-desc");
+    if (!desc) return;
+    var text = desc.querySelector(".cz-desc-text");
+    var more = desc.querySelector(".cz-desc-more");
+    function measure() {
+      if (desc.classList.contains("is-open")) return;
+      var clamped = text.scrollHeight > text.clientHeight + 2;
+      more.hidden = !clamped;
+      desc.classList.toggle("is-clamped", clamped);
+    }
+    more.addEventListener("click", function () {
+      var open = !desc.classList.contains("is-open");
+      desc.classList.toggle("is-open", open);
+      more.setAttribute("aria-expanded", String(open));
+      more.textContent = open ? "Show less" : "Read more";
+    });
+    measure();
+    window.addEventListener("resize", measure);
+  })();
+
+  // The release notes: the button opens the window; the cross, Escape or a click outside it closes it.
+  (function () {
+    var btn = document.querySelector(".cz-notes-btn");
+    var dialog = document.getElementById("cz-notes");
+    if (!btn || !dialog || !dialog.showModal) return;
+    btn.addEventListener("click", function () { dialog.showModal(); });
+    dialog.querySelector(".cz-notes-close").addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
+  })();
+</script>
 {% endblock %}

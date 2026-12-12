@@ -18,14 +18,12 @@
         <span class="author-card-banner {{ serum.bg_class(a) }}" style="{{ serum.bg_style(a) }}"></span>
         {{ serum.avatar(a, "lg") }}
         <span class="author-card-name">{{ a.name }}</span>
-        {%- if a.aka %}<span class="author-card-aka">also {{ a.aka | join(', ') }}</span>{% endif %}
         <span class="author-card-stats">
           <strong>{{ a.works | length }}</strong> {{ 'colorization' if a.works | length == 1 else 'colorizations' }}
         </span>
-        {%- if a.donate or a.signs %}
+        {%- if a.signs %}
         <span class="author-card-badges">
-          {%- if a.signs %}<span class="badge badge--signed">Signs files</span>{% endif %}
-          {%- if a.donate %}<span class="badge badge--donate">Accepts donations</span>{% endif %}
+          <span class="badge badge--signed">Signs files</span>
         </span>
         {%- endif %}
       </a>

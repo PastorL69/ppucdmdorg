@@ -17,6 +17,8 @@
 #   signs       true when the author signs their .cROMc files with a PPUC certificate
 #   website     a website of their own
 #   donate      a donation link (PayPal, Ko-fi, Buy Me a Coffee, ...)
+#   license     the license of their colorizations, an id from `licenses:` below (a colorization can
+#               set its own)
 #   bio         a few sentences about the author
 #   avatar      one of the dot-matrix icons: ball, flipper, star, heart, skull, ghost, rocket, bolt,
 #               crown, alien, or "initials" (the default); or a picture: { image: assets/img/authors/x.webp }
@@ -25,6 +27,14 @@
 #               or a picture: { image: assets/img/authors/x-banner.webp }
 # ---------------------------------------------------------------------------------------------------
 authors:
+  - id: andrew
+    name: Andrew
+    aka: [Terranigma]
+    vpu: 34002-terranigma
+    avatar: { image: assets/img/authors/andrew.webp }
+    color: "#a66bff"
+    background: neon
+
   - id: boroka
     name: Boroka
     vpu: 56302-boroka
@@ -42,7 +52,6 @@ authors:
   - id: dtatane
     name: Dtatane
     vpu: 30013-dtatane
-    bio: Also made the video tutorials for the ColorizingDMD editor.
     avatar: { image: assets/img/authors/dtatane.webp }
     color: "#ff8a1c"
     background: amber
@@ -91,6 +100,16 @@ authors:
     color: "#ff4b4b"
     background: lava
 
+  - id: mk47
+    name: mk47
+    aka: [Markus]
+    github: mkalkbrenner
+    avatar: { image: assets/img/authors/mk47.webp }
+    color: "#ffe31a"
+    background: hex
+    donate: https://ko-fi.com/mk47_
+    bio: Founder of PPUC and developer of ZeDMD, libserum and dmdreader, the core software stack that runs on PPUC/DMD.
+
   - id: odinbolt
     name: OdinBolt
     vpu: 24633-odinbolt
@@ -100,11 +119,20 @@ authors:
 
   - id: pastor
     name: Pastor
-    aka: [PastorLUL]
+    aka: [Jan, Pastor69, PastorLUL]
     vpu: 42770-pastorlul
     avatar: { image: assets/img/authors/pastor.webp }
     color: "#ff3fa4"
     background: plasma
+    donate: https://ko-fi.com/example   # dummy link, replace with Pastor's real Ko-fi page
+    license: PPUC-CL-1.0-PDO
+
+  - id: soygre
+    name: SoyGre
+    avatar: { image: assets/img/authors/soygre.webp }
+    color: "#3ee8ff"
+    background: ocean
+    donate: https://ko-fi.com/soylentgreen90897
 
   - id: syniztah
     name: Syniztah
@@ -119,13 +147,33 @@ authors:
 #   game, maker, year   the pinball machine
 #   rom                 the PinMAME ROM the colorization is made for ("multiple" for a pack)
 #   authors             author ids, the main author first
-#   version, updated    the latest version and when it came out (YYYY-MM-DD)
+#   version, updated    the latest version and when it came out (YYYY-MM-DD); the version can be a text
+#                       instead, like "Not yet released"
 #   colors              optional: 64 colors, 65K colors, HD, B&W DMD, ...
 #   note                optional, one short line
+#   license             optional: an id from `licenses:` below (or plain text); without it, the
+#                       license of the main author, or else `default_license`
 #   vpu                 the file on VPUniverse, the part after vpuniverse.com/files/file/
 #   file                the file on ppucdmd.org once it is hosted, e.g. downloads/serum/afm_113b.cROMc
 #   backglass           optional: another backglass picture than the one named after the game (see
 #                       data/backglass.yml)
+#   highlight           optional: the important description, one sentence or two that matter most,
+#                       shown under the maker and year, set off in the main author's colour
+#   description         optional: a few words about the colorization, under the thumbnails (the
+#                       first lines, then "Read more"); a blank line starts a new paragraph
+#                       (write it as `description: |`)
+#   release_notes       optional: what changed per version, newest first, in a window opened from
+#                       the "Release notes" button next to the version:
+#                         - version: "1.05"
+#                           date: 2026-01-15        (optional)
+#                           changes: [Fixed the ..., Added ...]
+#   released_by         optional: the author whose release on VPUniverse it is (the screenshots are credited
+#                       to them), when not the main author
+#   donate_to           optional: the author id(s) whose donation button the page shows, when not every
+#                       author's (e.g. a colorization made as a gift)
+#   video               optional: a video of the colorization (a YouTube link); the page links to it.
+#                       Its thumbnail: theme/assets/img/serum/video/<slug>.webp (4:3, 288x216, a copy
+#                       of the YouTube picture, so the page loads nothing from YouTube)
 #   displays            optional: the PPUC/DMD displays it is made for (ids of `variants` in mkdocs.yml);
 #                       without it, `default_displays` below
 #   slug                optional: the name of its page, /serum/colorizations/<slug>/. By default the game's
@@ -136,7 +184,26 @@ authors:
 # ---------------------------------------------------------------------------------------------------
 default_displays: [128x32, 256x64]
 
+# Licenses: the name shown on a colorization page, and the explanation behind its "?" button.
+licenses:
+  PPUC-CL-1.0:
+    name: PPUC-CL-1.0
+    text: PPUC Colorization License 1.0. Free to use and to share unchanged, naming the author. Nobody may change the file.
+    url: https://ppuc.github.io/docs/docs/colorization_license/
+  PPUC-CL-1.0-PDO:
+    name: PPUC-CL-1.0-PDO (PPUC/DMD only)
+    text: >-
+      PPUC Colorization License 1.0, PPUC/DMD only. Free to use and to share unchanged, naming the author. Nobody may change the file. On a real
+      pinball machine it may only be used with a PPUC/DMD; virtual pinball is not limited.
+    url: https://ppuc.github.io/docs/docs/colorization_license/
+  personal:
+    name: Personal use only
+    text: No license is given for this colorization. Use it yourself, and ask the author before you share or change it.
+default_license: personal
+
 colorizations:
+  - { game: Game of Thrones, maker: Stern, year: 2015, rom: got, authors: [soygre], version: Not yet released, video: "https://youtu.be/U_8ic-G24y4" }
+  - { game: Teenage Mutant Ninja Turtles, maker: Data East, year: 1991, rom: tmnt_104, displays: [128x16], authors: [andrew], version: Not yet released }
   - { game: "Mary Shelley's Frankenstein", maker: Sega, year: 1995, rom: frankst, displays: [192x64], authors: [frankrt], version: "1.12", updated: 2026-12-02, vpu: 26193-mary-shelleys-frankenstein-serum }
   - { game: The Lord of the Rings, maker: Stern, year: 2003, rom: lotr, authors: [frankrt], version: "1.0.0", updated: 2026-11-16, vpu: 33045-the-lord-of-the-rings-stern-2003-serum-format }
   - { game: South Park, maker: Sega, year: 1999, rom: sprk_103, authors: [syniztah], version: "1.0.0", updated: 2026-10-17, vpu: 32547-south-park-sega-1999-serum-format }
@@ -149,7 +216,7 @@ colorizations:
   - { game: Star Wars, maker: Data East, year: 1992, rom: stwr_107, authors: [davadruix], version: "1.0.0", updated: 2026-08-12, vpu: 31403-star-wars-data-east-1992-serum-colorisation }
   - { game: Street Fighter II, maker: Gottlieb, year: 1993, rom: sfight2, authors: [dtatane], version: "1.0.1", updated: 2026-07-24, vpu: 30986-street-fighter-ii-sf2-serum-color-file }
   - { game: Stargate, maker: Gottlieb, year: 1995, rom: stargat5, authors: [dtatane], version: "1.1", updated: 2026-07-23, colors: 65K colors, note: Multi-language, vpu: 31156-stargate-serum-colorization-65k-multi-language }
-  - { game: "TRON: Legacy", maker: Stern, year: 2011, rom: trn_174h, authors: [pastor], version: "2.03", updated: 2026-07-11, colors: SD/HD 65K colors, note: Artwork with Ebor, vpu: 18393-tron-legacy-stern-2011-sdhd-65k-colors }
+  - { game: "TRON: Legacy", maker: Stern, year: 2011, rom: trn_174h, authors: [pastor], version: "2.03", updated: 2026-07-11, colors: SD/HD 65K colors, vpu: 18393-tron-legacy-stern-2011-sdhd-65k-colors }
   - { game: Lethal Weapon 3, maker: Data East, year: 1992, rom: lw3_208, authors: [kraken], version: "1.0.0", updated: 2026-07-09, vpu: 31120-lethal-weapon-3-serum-colorization }
   - { game: Super Mario Bros., maker: Gottlieb, year: 1992, rom: smb3, authors: [ebor], version: "1.0.0", updated: 2026-06-30, vpu: 30963-super-mario-bros-gottlieb-1992-serum-format }
   - { game: Apollo 13, maker: Sega, year: 1995, rom: apollo13, authors: [odinbolt], version: "1.0.1", updated: 2026-06-02, vpu: 24973-apollo-13-sega-1995-v101 }
@@ -163,9 +230,45 @@ colorizations:
   - { game: Doctor Who, maker: Bally, year: 1992, rom: dw_l2, authors: [flarben], version: "2.1.0", updated: 2026-01-18, colors: HD, vpu: 17586-doctor-who-bally-1992-hd-serum-colorization }
   - { game: "Batman: The Dark Knight", maker: Stern, year: 2008, rom: bdk_294, authors: [enthusiast], version: "1.0.0", updated: 2026-01-15, vpu: 28135-batman-dark-knight-stern-2008-serum-colorization }
   - { game: Iron Man, maker: Stern, year: 2010, rom: im_185ve, authors: [pastor], version: "1.04", updated: 2026-01-15, colors: SD/HD 65K colors, vpu: 23217-iron-man-stern-2010-sdhd-65k-colors }
-  - { game: Ghostbusters, maker: Stern, year: 2016, rom: spagb_100, authors: [pastor, flarben], version: "1.06", updated: 2026-01-15, colors: SD 65K colors, vpu: 25738-ghostbusters-stern-2016-sd-65k-colors }
+  - { game: Ghostbusters, maker: Stern, year: 2016, rom: spagb_100, authors: [pastor], version: "1.06", updated: 2026-01-15, colors: SD 65K colors, vpu: 25738-ghostbusters-stern-2016-sd-65k-colors }
   - { game: AC/DC, maker: Stern, year: 2012, rom: acd_170h, authors: [pastor], version: "1.01", updated: 2026-01-15, colors: SD 65K colors, vpu: 17697-acdc-stern-2012-sd-65k-colors }
-  - { game: "Star Trek: The Next Generation", maker: Williams, year: 1993, rom: sttng_l7, authors: [pastor], version: "1.05", updated: 2026-01-15, colors: SD 65K colors, vpu: 22183-star-trek-the-next-generation-williams-1993-sd-65k-colors }
+  - game: "Star Trek: The Next Generation"
+    maker: Williams
+    year: 1993
+    rom: sttng_l7
+    authors: [mk47, pastor]
+    version: "1.05"
+    updated: 2026-01-15
+    colors: SD 65K colors
+    vpu: 22183-star-trek-the-next-generation-williams-1993-sd-65k-colors
+    donate_to: mk47
+    released_by: pastor
+    license: PPUC-CL-1.0-PDO
+    highlight: This colorization was made as a thank you to Markus (mk47), for everything he has done in the Serum scene. Any coffee for this one goes to him. ~Pastor
+    description: |
+      Thank you, Mr. Data!
+
+      I present to you the Serumized™ version of Star Trek: The Next Generation
+
+      I hope you all will enjoy this one. It was a long long road...
+
+      Special thanks to the great developers involved in the Serum ecosystem and the continuous support of trying to make it better and better. You know who you are!
+    release_notes:
+      - version: "1.05"
+        date: 2026-01-12
+        changes:
+          - Prepared the colorization for real pinball machines
+          - Switched to the .cROMc format
+      - version: "1.04"
+        date: 2026-01-12
+        changes:
+          - Smoother background stars during the insert coins / free play animation in attract mode
+          - Fixed the space ship sprite sometimes glitching towards the end of the wormhole animation
+          - Changed a start mission colour to better match the ambience
+          - Deleted some unnecessary frames
+          - Added transition frames for a smoother pop bumper millions animation
+          - Changed some colours for better consistency
+          - Ate some rocks
   - { game: World Poker Tour, maker: Stern, year: 2006, rom: wpt_140a, authors: [enthusiast], version: "1.06", updated: 2026-01-13, vpu: 26190-world-poker-tour-stern-2006-serum-colorization }
   - { game: Avatar, maker: Stern, year: 2010, rom: avr_200, authors: [enthusiast], version: "1.0.1", updated: 2026-01-13, vpu: 24415-avatar-stern-2010-serum-colorization }
   - { game: Medieval Madness, maker: Williams, year: 1997, rom: mm_109c, authors: [ebor], version: "1.1.0", updated: 2025-10-13, colors: 65K colors, vpu: 24028-medieval-madness-dmd-65k-serum-format }

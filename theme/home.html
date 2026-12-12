@@ -1,5 +1,6 @@
 {% extends "main.html" %}
 {% import "partials/displays.html" as displays with context %}
+{% import "partials/serum.html" as serum with context %}
 
 {% block body_class %}dmd dmd-home{% endblock %}
 
@@ -88,7 +89,54 @@
   </div>
 </section>
 
-<section class="section section--alt" aria-labelledby="video-title">
+{#- Serum: what it is and the number of colorizations and authors, the colorizations drifting slowly by (the tiles of the
+    display pages, each a link to its colorization), and the authors. The row holds every colorization with
+    a backglass picture, twice, so it can loop without a seam; the second copy is inert (hidden from screen
+    readers and the keyboard). #}
+{%- set s = config.extra.serum %}
+{%- set glassy = s.colorizations | selectattr('backglass') | sort(attribute='updated', reverse=true) | list %}
+<section class="section section--alt section--serum" aria-labelledby="serum-home-title">
+  <div class="wrap">
+    <div class="serum-home-head">
+      <div>
+        <p class="kicker">Serum colorizations</p>
+        <h2 id="serum-home-title" class="section-title">By the community</h2>
+        <p class="muted">Serum adds colour to the animations of the original dot matrix display. Below are the colorizations available and the authors who make them.</p>
+      </div>
+      <dl class="serum-stats">
+        <div><dt>Colorizations</dt><dd>{{ s.colorizations | length }}</dd></div>
+        <div><dt>Authors</dt><dd>{{ s.authors | length }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="serum-reel" style="--count: {{ glassy | length }}">
+      <div class="serum-reel-track">
+        {%- for copy in [1, 2] %}
+        <ul class="serum-reel-set"{% if copy == 2 %} aria-hidden="true" inert{% endif %}>
+          {%- for c in glassy %}
+          {{ serum.tile(c) }}
+          {%- endfor %}
+        </ul>
+        {%- endfor %}
+      </div>
+    </div>
+
+    <div class="serum-home-foot">
+      <h3 class="spec-heading serum-crew-heading"><span>The authors</span></h3>
+      <ul class="author-strip" aria-label="The authors">
+        {%- for a in s.authors %}
+        <li><a href="{{ ('serum/authors/' ~ a.id ~ '/') | url }}">{{ serum.avatar(a, "md") }}<span>{{ a.name }}</span></a></li>
+        {%- endfor %}
+      </ul>
+      <div class="hero-actions">
+        <a class="btn btn--primary" href="{{ 'serum/colorizations/' | url }}">Browse all colorizations</a>
+        <a class="btn" href="{{ 'serum/' | url }}">Read more about Serum</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="video-title">
   <div class="wrap split">
     <div>
       <p class="kicker">See it in action</p>

@@ -7,18 +7,22 @@ heading: PPUC/DMD
 lead: "It started in 2023 with one goal: get Serum running on real pinball machines, and make it easy to approach for users and colorizers alike. Using the latest technology, the aim was a great performing device with no drawbacks."
 
 # The people behind it. `photo` (optional) is a square picture in pages/img/about/, shown in black and
-# white; without one, a profile silhouette is shown.
+# white; without one, a profile silhouette is shown. `author` (optional) is their id in data/serum.yml:
+# the card then links to their profile page.
 intro_title: The project
 people:
   - name: Markus
+    author: mk47
     photo: img/about/markus.webp
-    role: Founder
+    role: Developer
     text: Started the PPUC project. Maintains ZeDMD, libserum, dmdreader and a lot more.
   - name: Jan
+    author: pastor
     photo: img/about/jan.webp
     role: Product
     text: Runs Jan's Pinball Mods. PCB design, testing, dmdreader development and Serum author.
   - name: Andrew
+    author: andrew
     photo: img/about/andrew.webp
     role: Product
     text: Runs Retrocity. Full system testing, research, signal dumping and avid DMD lover.

@@ -33,12 +33,19 @@ serum-bg {% if a.background.image %}serum-bg--image{% else %}serum-bg--{{ a.back
 </nav>
 {%- endmacro %}
 
-{#- Download button of a colorization: the hosted file, or "coming soon". -#}
+{#- Download button of a colorization: the hosted file, or nothing while there is none. -#}
 {% macro download(c, block=false) -%}
 {%- if c.file %}
 <a class="btn btn--primary btn--sm{% if block %} btn--block{% endif %}" href="{{ c.file | url }}" download>Download</a>
-{%- else %}
-<span class="btn btn--sm btn--disabled{% if block %} btn--block{% endif %}" aria-disabled="true" title="The file will be available here soon">Coming soon</span>
+{%- endif %}
+{%- endmacro %}
+
+{#- The author's donation link, or nothing if they have none. On the author's own profile, where it
+    is the main action: yellow, "Buy me a coffee". On a colorization page: small and neutral, next to
+    "On VPUniverse", with the author's name. -#}
+{% macro donate(a, small=false) -%}
+{%- if a.donate %}
+<a class="btn {{ 'btn--sm' if small else 'btn--primary' }}" href="{{ a.donate }}" rel="noopener">Buy {{ a.name if small else 'me' }} a coffee <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5"/></svg></a>
 {%- endif %}
 {%- endmacro %}
 
@@ -78,7 +85,7 @@ serum-bg {% if a.background.image %}serum-bg--image{% else %}serum-bg--{{ a.back
   <ul class="work-tags">
     {%- if c.rom and c.rom not in ['multiple', 'none'] %}<li class="tag tag--rom" title="ROM">{{ c.rom }}</li>{% endif %}
     {%- if c.colors %}<li class="tag">{{ c.colors }}</li>{% endif %}
-    <li class="tag tag--plain">v{{ c.version }}</li>
+    {%- if c.version %}<li class="tag tag--plain">{% if c.version[:1].isdigit() %}v{% endif %}{{ c.version }}</li>{% endif %}
   </ul>
   {%- if c.note %}<p class="work-note">{{ c.note }}</p>{% endif %}
   {%- set others = c.author_list | rejectattr("id", "equalto", skip) | list %}
@@ -86,7 +93,7 @@ serum-bg {% if a.background.image %}serum-bg--image{% else %}serum-bg--{{ a.back
   <p class="work-credits">{% if skip %}With{% else %}By{% endif %} {% for a in others %}{{ author_link(a) }}{% if not loop.last %} {% endif %}{% endfor %}</p>
   {%- endif %}
   <div class="work-foot">
-    <span class="work-date">Updated <time datetime="{{ c.updated }}">{{ c.updated }}</time></span>
+    {%- if c.updated %}<span class="work-date">Updated <time datetime="{{ c.updated }}">{{ c.updated }}</time></span>{% else %}<span></span>{% endif %}
     {{ download(c) }}
   </div>
 </article>

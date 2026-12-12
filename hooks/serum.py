@@ -23,6 +23,7 @@ DATA = "data/serum.yml"
 BACKGLASS_DATA = "data/backglass.yml"
 BACKGLASS_DIR = "assets/img/serum/backglass"  # in theme/
 SHOTS_DIR = "assets/img/serum/shots"  # in theme/: <slug>/<nn>.webp
+VIDEO_DIR = "assets/img/serum/video"  # in theme/: <slug>.webp, the thumbnail of the video
 RESERVED_IDS = {"edit", "index"}
 
 # Avatar icons on a 12 x 12 dot matrix ("#" lit, "." unlit).
@@ -300,6 +301,19 @@ def _iso(value):
     return str(value) if value else ""
 
 
+def _long_date(iso):
+    """2026-01-15 -> 15 January 2026."""
+    try:
+        d = date.fromisoformat(iso)
+    except ValueError:
+        return iso
+    return "%d %s %d" % (d.day, MONTHS[d.month - 1], d.year)
+
+
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December"]
+
+
 def load(config):
     root = os.path.dirname(config.config_file_path)
     with open(os.path.join(root, DATA), encoding="utf-8") as f:
@@ -345,6 +359,7 @@ def load(config):
             credits = {str(k): v for k, v in (yaml.safe_load(f) or {}).items()}
     glass_dir = os.path.join(root, "theme", BACKGLASS_DIR)
     shots_dir = os.path.join(root, "theme", SHOTS_DIR)
+    video_dir = os.path.join(root, "theme", VIDEO_DIR)
 
     # The displays (extra.variants in mkdocs.yml) a colorization can be made for.
     variants = {str(v["id"]): v for v in config.extra.get("variants") or []}
@@ -352,6 +367,20 @@ def load(config):
     for d in default_displays:
         if d not in variants:
             _fail("default_displays: unknown display %r (use %s)" % (d, ", ".join(variants)))
+
+    # Licenses: a colorization's own `license:`, else its main author's, else `default_license`. An id from
+    # `licenses:` gets its name, explanation and link; anything else is shown as plain text.
+    licenses = {str(k): v or {} for k, v in (data.get("licenses") or {}).items()}
+
+    def license_of(value):
+        if not value:
+            return None
+        value = str(value)
+        lic = licenses.get(value)
+        if lic is None:
+            return {"id": "", "name": value, "text": "", "url": ""}
+        return {"id": value, "name": str(lic.get("name") or value), "text": str(lic.get("text") or ""),
+                "url": str(lic.get("url") or "")}
 
     cols = []
     slugs = {}
@@ -365,6 +394,8 @@ def load(config):
             if aid not in by_id:
                 _fail("%s: unknown author %r" % (c["game"], aid))
         c["updated"] = _iso(c.get("updated"))
+        c["updated_text"] = _long_date(c["updated"])
+        c["license"] = license_of(c.get("license") or by_id[ids[0]].get("license") or data.get("default_license"))
         c["version"] = str(c.get("version") or "")
         c["rom"] = str(c.get("rom") or "")
         c["year"] = c.get("year") or ""
@@ -378,6 +409,31 @@ def load(config):
         slugs[slug] = c
         c["slug"] = c["key"] = slug
         c["author_list"] = [by_id[aid] for aid in ids]
+        # Whose donation buttons the page shows: every author's, or only those of `donate_to`.
+        donate_to = c.get("donate_to") or []
+        if isinstance(donate_to, str):
+            donate_to = [donate_to]
+        for aid in donate_to:
+            if aid not in by_id:
+                _fail("%s: donate_to: unknown author %r" % (c["game"], aid))
+        c["donate_authors"] = [by_id[aid] for aid in donate_to] if donate_to else c["author_list"]
+        # Whose release on VPUniverse it is: the main author, unless `released_by` says otherwise.
+        released_by = c.get("released_by") or ids[0]
+        if released_by not in by_id:
+            _fail("%s: released_by: unknown author %r" % (c["game"], released_by))
+        c["released_by"] = by_id[released_by]
+        # The description, as paragraphs (a blank line starts a new one), and the release notes.
+        c["highlight"] = str(c.get("highlight") or "").strip()
+        c["description"] = [p.strip() for p in re.split(r"\n\s*\n", str(c.get("description") or "")) if p.strip()]
+        notes = []
+        for n in c.get("release_notes") or []:
+            if not isinstance(n, dict) or not n.get("version"):
+                _fail("%s: every release note needs a version" % c["game"])
+            day = _iso(n.get("date"))
+            changes = n.get("changes") or []
+            notes.append({"version": str(n["version"]), "date": day, "date_text": _long_date(day) if day else "",
+                          "changes": [str(x) for x in (changes if isinstance(changes, list) else [changes])]})
+        c["release_notes"] = notes
         c["displays"] = [str(d) for d in (c.get("displays") or default_displays)]
         for d in c["displays"]:
             if d not in variants:
@@ -390,6 +446,10 @@ def load(config):
                 if name.endswith(".webp"):
                     size = webp_size(os.path.join(folder, name)) or (0, 0)
                     c["shots"].append({"src": "%s/%s/%s" % (SHOTS_DIR, slug, name), "width": size[0], "height": size[1]})
+        # The video (a YouTube link) and its thumbnail, kept on the site: theme/assets/img/serum/video/<slug>.webp.
+        c["video"] = str(c.get("video") or "")
+        thumb = os.path.join(video_dir, slug + ".webp")
+        c["video_thumb"] = "%s/%s.webp" % (VIDEO_DIR, slug) if c["video"] and os.path.exists(thumb) else ""
         glass = str(c.get("backglass") or picture_name(c["game"]))
         if os.path.exists(os.path.join(glass_dir, glass + ".webp")):
             c["backglass"] = {"src": "%s/%s.webp" % (BACKGLASS_DIR, glass),
