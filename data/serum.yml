@@ -23,6 +23,9 @@
 #   vpu         VPUniverse profile, the part after vpuniverse.com/profile/
 #   github      GitHub login (also the account their signing certificate is issued to). The author
 #               portal lets this account change the author's file: set it only for a verified author.
+#   github_id   the number of that GitHub account, written by the author portal. A login can be renamed
+#               and taken by someone else; the number cannot. Leave it out when you set `github` by hand:
+#               the portal fills it in at the author's first change.
 #   signs       true when the author signs their .cROMc files with a PPUC certificate
 #   website     a website of their own
 #   donate      a donation link (PayPal, Ko-fi, Buy Me a Coffee, ...)

@@ -11,6 +11,7 @@ On Windows PowerShell: $env:PORTAL_API="http://127.0.0.1:8788"; mkdocs serve
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -30,6 +31,19 @@ LOCK = threading.Lock()
 
 def now():
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def github_id(login):
+    """The GitHub account number the author files know for this login (as GitHub would give it), else 1."""
+    folder = os.path.join(ROOT, "data", "serum", "authors")
+    for name in os.listdir(folder):
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            text = f.read()
+        if re.search(r"(?mi)^github: *%s *$" % re.escape(login), text):
+            m = re.search(r"(?m)^github_id: *(\d+)", text)
+            if m:
+                return int(m.group(1))
+    return 1
 
 
 def apply(login, request, uploads):
@@ -151,7 +165,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/submit":
             body = json.loads(data)
             req = body["request"]
-            req.update({"version": 1, "login": login, "github_id": 1, "submitted": now()})
+            req.update({"version": 1, "login": login, "github_id": github_id(login), "submitted": now()})
             uploads = {k: b64decode(v) for k, v in (body.get("uploads") or {}).items()}
             with LOCK:
                 n = STATE.get(login.lower(), {}).get("number", 0) + 1

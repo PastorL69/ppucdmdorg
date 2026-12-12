@@ -4,6 +4,7 @@
 name: Kraken
 vpu: 35517-kraken
 github: Kraken74
+github_id: 5919849
 donate: https://ko-fi.com/kraken_serum
 license: PPUC-CL-1.0-PDO
 avatar: { image: assets/img/authors/kraken.webp }

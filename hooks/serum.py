@@ -610,6 +610,11 @@ def on_post_build(config):
 
 
 def on_env(env, config, files):
+    # Escape everything a template prints, unless it is marked as HTML (Markup, `| safe`, macros, page
+    # content). Authors change their texts through the author portal and a verified author's change goes
+    # live without a review: a name or a description must never become HTML or a script on the site.
+    env.autoescape = True
+
     def serum_avatar(author):
         """Dot-matrix avatar of an author (picture avatars are drawn by the templates, which know the page URL)."""
         if isinstance(author, str):

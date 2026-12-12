@@ -49,7 +49,7 @@
         {%- elif page.meta.kicker %}
         <p class="kicker">{{ page.meta.kicker }}</p>
         {%- endif %}
-        {{ page.content }}
+        {{ page.content | safe }}
       </article>
       {%- if has_toc %}
       <aside class="toc" aria-label="On this page">

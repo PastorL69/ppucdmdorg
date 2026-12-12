@@ -9,14 +9,14 @@
     <p class="kicker">{{ page.meta.kicker or page.title }}</p>
     <h1>{{ page.meta.heading or page.title }}</h1>
     {%- if page.meta.lead %}
-    <p class="page-lead">{{ page.meta.lead }}</p>
+    <p class="page-lead">{{ page.meta.lead | safe }}</p>
     {%- endif %}
   </header>
 
   <section class="about-intro">
     <div class="about-text">
       {%- if page.meta.intro_title %}<h2>{{ page.meta.intro_title }}</h2>{% endif %}
-      {{ page.content }}
+      {{ page.content | safe }}
     </div>
     {%- if page.meta.people %}
     <ul class="founders">
@@ -79,7 +79,7 @@
         <div class="moment-body">
           <p class="moment-date"><span>{{ loop.index }} / {{ n }}</span> {{ m.date }}</p>
           <h3>{{ m.title }}</h3>
-          <p class="moment-text">{{ m.text }}</p>
+          <p class="moment-text">{{ m.text | safe }}</p>
           {%- if m.closing %}
           <p class="moment-closing">{{ m.closing }}</p>
           {%- endif %}

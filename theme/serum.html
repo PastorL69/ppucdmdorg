@@ -7,7 +7,7 @@
   <header class="page-head">
     <p class="kicker">{{ page.meta.kicker or 'Serum' }}</p>
     <h1>{{ page.meta.heading or page.title }}</h1>
-    {%- if page.meta.lead %}<div class="page-lead"><p>{{ page.meta.lead }}</p></div>{% endif %}
+    {%- if page.meta.lead %}<div class="page-lead"><p>{{ page.meta.lead | safe }}</p></div>{% endif %}
   </header>
   {{ serum.subnav('overview') }}
 
@@ -31,7 +31,7 @@
 
   <div class="serum-layout">
     <article class="prose">
-      {{ page.content }}
+      {{ page.content | safe }}
     </article>
 
     <aside class="serum-side">

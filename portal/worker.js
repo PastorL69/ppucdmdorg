@@ -38,6 +38,8 @@ const MAX_PICTURE = 3 * 1024 * 1024;    // one picture, after the portal has mad
 const MAX_PICTURES = 40;
 const MAX_REQUEST = 400 * 1024;         // request.json
 const FILE_TYPES = /\.(cromc|crom|crz)$/i;
+const MAX_UPLOADS_A_DAY = 10;           // files one author may upload in 24 hours
+const SUBMIT_PAUSE = 10 * 1000;         // between two submissions of one author
 
 export default {
   async fetch(request, env) {
@@ -353,6 +355,11 @@ async function pending(env, user) {
 
 // ---- Uploading a colorization file: a draft release, published when the submission is merged ----
 
+// The description of a draft release the portal made: also how a submission proves the file is the author's own.
+function releaseBody(login) {
+  return "Serum colorization file, uploaded through the author portal by @" + login + ".";
+}
+
 function clean(s, max) {
   return String(s || "").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, max);
 }
@@ -366,6 +373,11 @@ async function upload(request, env, url, user) {
   if (!FILE_TYPES.test(name)) throw new UserError("Upload a Serum file: .cROMc, .cROM or .cRZ.");
   if (!size) throw new UserError("The file is empty.");
   if (size > MAX_FILE) throw new UserError("The file is larger than 100 MB. Please contact us on Discord.");
+  // Not more than a few files a day: an upload costs storage, and anyone with a GitHub account can sign in.
+  const { data: recent } = await gh(env, "/repos/" + env.REPO + "/releases?per_page=100");
+  const since = Date.now() - 24 * 3600 * 1000;
+  const today = (recent || []).filter((r) => r.draft && r.body === releaseBody(user.l) && Date.parse(r.created_at) > since);
+  if (today.length >= MAX_UPLOADS_A_DAY) throw new UserError("You uploaded " + MAX_UPLOADS_A_DAY + " files today: please try again tomorrow.");
   const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
   const tag = "serum/" + slug + "/v" + version + "-" + stamp;
   const { data: rel } = await gh(env, "/repos/" + env.REPO + "/releases", {
@@ -373,7 +385,7 @@ async function upload(request, env, url, user) {
     body: JSON.stringify({
       tag_name: tag,
       name: game + " " + version,
-      body: "Serum colorization file, uploaded through the author portal by @" + user.l + ".",
+      body: releaseBody(user.l),
       draft: true,
     }),
   });
@@ -447,8 +459,7 @@ async function submit(request, env, user) {
   req.login = user.l;
   req.github_id = user.i;
   req.submitted = new Date().toISOString();
-  const reqText = JSON.stringify(req, null, 2);
-  if (reqText.length > MAX_REQUEST) throw new UserError("The submission is too large: shorten the texts.");
+  if (JSON.stringify(req).length > MAX_REQUEST) throw new UserError("The submission is too large: shorten the texts.");
 
   const needed = uploadsOf(req);
   const given = body.uploads || {};
@@ -459,6 +470,28 @@ async function submit(request, env, user) {
   const branch = branchOf(user);
   const prev = await latestPull(env, user);
   const open = prev && prev.state === "open" ? prev : null;
+  if (open && Date.now() - Date.parse(open.updated_at) < SUBMIT_PAUSE) throw new UserError("Please wait a few seconds before sending again.");
+
+  // An uploaded file must be a draft release the portal made for this author: never trust the page's word for
+  // it (when the pull request is closed, the workflow publishes or deletes the releases it lists).
+  const cols = Array.isArray(req.colorizations) ? req.colorizations : [];
+  for (const c of cols) {
+    if (!c || typeof c !== "object" || c.file_upload == null) continue;
+    const id = Number(c.file_upload && c.file_upload.release_id);
+    const r = Number.isInteger(id) && id > 0 ? await gh(env, repo + "/releases/" + id, { allow: [404] }) : { data: null };
+    const rel = r.data;
+    const asset = rel && rel.assets && rel.assets[0];
+    if (!rel || !rel.draft || !String(rel.tag_name).startsWith("serum/") || rel.body !== releaseBody(user.l) || !asset) {
+      throw new UserError("An uploaded file is not known (any more). Please upload it again.");
+    }
+    c.file_upload = {
+      release_id: id,
+      tag: rel.tag_name,
+      asset: asset.name,
+      size: asset.size,
+      url: "https://github.com/" + env.REPO + "/releases/download/" + rel.tag_name + "/" + encodeURIComponent(asset.name),
+    };
+  }
 
   // Pictures of the previous submission that this one still uses are taken over from its commit.
   const carried = {};
@@ -474,6 +507,7 @@ async function submit(request, env, user) {
     }
   }
 
+  const reqText = JSON.stringify(req, null, 2);
   const { data: ref } = await gh(env, repo + "/git/ref/heads/main");
   const { data: base } = await gh(env, repo + "/git/commits/" + ref.object.sha);
   const entries = [];
@@ -512,9 +546,11 @@ async function submit(request, env, user) {
 
   // Draft releases of uploaded files: those of an earlier submission still waiting stay listed.
   const releases = new Set((open ? marker(open.body, "releases") : "").split(",").map((s) => s.trim()).filter((s) => /^\d+$/.test(s)));
-  for (const c of req.colorizations || []) if (c.file_upload && Number.isInteger(c.file_upload.release_id)) releases.add(String(c.file_upload.release_id));
+  for (const c of cols) if (c && c.file_upload && Number.isInteger(c.file_upload.release_id)) releases.add(String(c.file_upload.release_id));
 
-  const lines = (Array.isArray(body.summary) ? body.summary : []).slice(0, 40).map((s) => "- " + String(s).replace(/[\r\n<>]/g, " ").slice(0, 200));
+  // Texts from the page: plain text in the pull request, and no @mentions that would notify people.
+  const plain = (s, max) => String(s).replace(/[\r\n<>]/g, " ").replace(/@/g, "@\u200b").slice(0, max);
+  const lines = (Array.isArray(body.summary) ? body.summary : []).slice(0, 40).map((s) => "- " + plain(s, 200));
   const prBody = [
     "A submission through the author portal by @" + user.l + (req.kind === "edit" ? "" : " (" + (req.kind === "claim" ? "claims a profile" : "new author") + ")") + ".",
     "",
@@ -526,7 +562,7 @@ async function submit(request, env, user) {
     "<!-- portal-commit: " + commit.sha + " -->",
     "<!-- portal-releases: " + [...releases].join(",") + " -->",
   ].join("\n");
-  const title = "Author portal: " + String(who).replace(/[\r\n]/g, " ").slice(0, 60) + " (@" + user.l + ")";
+  const title = "Author portal: " + plain(who, 60) + " (@" + user.l + ")";
   let pr;
   if (open) {
     pr = (await gh(env, repo + "/pulls/" + open.number, { method: "PATCH", body: JSON.stringify({ title, body: prBody }) })).data;

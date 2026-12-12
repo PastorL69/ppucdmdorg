@@ -119,6 +119,29 @@ change goes live by itself within a few minutes.
   published when its pull request is merged, or deleted when it is closed. Drafts that were never sent
   are deleted after two days.
 
+## What keeps it safe
+
+- **Who someone is** comes only from the GitHub sign-in, never from the page: the worker signs the session,
+  and writes the login and the GitHub account number into the submission itself.
+- **What they may change** is decided by `tools/portal_apply.py`, from the data: only the profile linked
+  to their account (`github:` and `github_id:`; a login can be renamed and taken by someone else, the
+  number cannot), and only colorizations they are an author of. Links to the GitHub account, file
+  addresses, picture paths and page names cannot be set through the portal at all. Claims, new authors,
+  removing a colorization and changing its authors always wait for a review. A profile that is already
+  linked cannot be claimed.
+- **What a submission may contain:** the workflow refuses a portal branch that touches anything but
+  `portal/request.json` and `portal/uploads/`, and merges only the exact commit it checked.
+- **Uploaded files:** a submission can only name draft releases the portal made for that same author;
+  the workflow publishes or deletes only those, never a published release. At most 10 uploads per author
+  a day.
+- **Texts** are escaped everywhere: every template escapes what it prints (`hooks/serum.py` turns this
+  on), so a name or description can never become HTML or a script. Mark only HTML written in this repo
+  with `| safe`, never anything that comes from the author files.
+- **Keep it that way:** never give the GitHub App the *Workflows* permission, keep the `.pem` key and the
+  Worker's secrets only in Cloudflare and the repo secret, and use two-factor sign-in on GitHub and
+  Cloudflare: whoever controls either can write to the repo. After a change to `portal/worker.js`, paste
+  it into the Cloudflare dashboard again.
+
 ## Trying it on your own computer
 
 No GitHub or Cloudflare needed: `portal/mock_api.py` signs you in as any login you type, and applies a

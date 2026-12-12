@@ -17,6 +17,11 @@
 
   var root = document.querySelector("[data-portal]");
   if (!root) return;
+  // Never inside another site's frame: a page there could trick a signed-in author into clicking Publish.
+  if (window.top !== window.self) {
+    root.textContent = "Open the author portal on ppucdmd.org itself.";
+    return;
+  }
   var API = root.getAttribute("data-api").replace(/\/+$/, "");
   var SITE = root.getAttribute("data-root");
   var CONFIG = JSON.parse(document.getElementById("portal-config").textContent);

@@ -164,12 +164,16 @@ def save_picture(src, dest, mode, label):
     from PIL import Image, ImageOps
 
     try:
-        im = Image.open(src)
+        im = Image.open(src, formats=["PNG", "JPEG", "WEBP"])
+    except Exception:
+        raise Refused("%s: the picture could not be read; use a PNG, JPEG or WebP file" % label)
+    # The size from the header, before the picture is decoded: a small file can claim a huge picture.
+    if im.width < 32 or im.height < 16 or im.width * im.height > 40_000_000:
+        raise Refused("%s: the picture is too small or too large" % label)
+    try:
         im.load()
     except Exception:
         raise Refused("%s: the picture could not be read; use a PNG, JPEG or WebP file" % label)
-    if im.width < 32 or im.height < 16 or im.width * im.height > 40_000_000:
-        raise Refused("%s: the picture is too small or too large" % label)
     im = ImageOps.exif_transpose(im).convert("RGB")
     if mode == "avatar":
         im = ImageOps.fit(im, (256, 256), Image.LANCZOS)
@@ -228,9 +232,10 @@ def add_backglass_source(root, name, who):
 # ---- Applying -------------------------------------------------------------------------------------------
 
 class Apply:
-    def __init__(self, root, request):
+    def __init__(self, root, request, repo=""):
         self.root = root
         self.req = request
+        self.repo = repo         # owner/name: uploaded files must be releases of this repo
         self.shared = sd.load_yaml(os.path.join(root, sd.SHARED))
         self.licenses = set(str(k) for k in (self.shared.get("licenses") or {}))
         self.files = {aid: sd.read_author(root, aid) for aid in sd.author_ids(root)}
@@ -245,6 +250,12 @@ class Apply:
         if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", login):
             raise Refused("the submission has no valid GitHub login")
         return login
+
+    def github_id(self):
+        gid = self.req.get("github_id")
+        if not isinstance(gid, int) or isinstance(gid, bool) or gid <= 0:
+            raise Refused("the submission has no valid GitHub account number")
+        return gid
 
     def authors_of(self, login):
         return [aid for aid, e in self.files.items() if str(e.get("github") or "").lower() == login.lower()]
@@ -490,7 +501,8 @@ class Apply:
         upload = item.get("file_upload")
         if isinstance(upload, dict) and upload.get("url"):
             link = str(upload["url"])
-            if not re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w./%+-]+", link):
+            repo = re.escape(self.repo) if self.repo else r"[\w.-]+/[\w.-]+"
+            if not re.fullmatch(r"https://github\.com/%s/releases/download/serum/[\w./%%+-]+" % repo, link):
                 raise Refused("%s: the uploaded file has an unexpected address" % c["game"])
             c["file"] = link
             rid = upload.get("release_id")
@@ -576,25 +588,34 @@ class Apply:
         if req.get("version") != 1:
             raise Refused("the submission comes from an older version of the portal; reload the page")
         login = self.login()
+        gid = self.github_id()
         mine = self.authors_of(login)
         kind = req.get("kind")
         aid = str(req.get("author") or "")
+        if kind == "claim" and aid in mine:
+            kind = "edit"
         if kind == "edit":
             if aid not in mine:
                 raise Refused("@%s is not verified for the profile %r" % (login, aid))
+            # A GitHub login can be renamed, and then taken by someone else; the account number cannot.
+            known = self.files[aid].get("github_id")
+            if known not in (None, "") and str(known) != str(gid):
+                raise Refused("this GitHub account is not the one linked to the profile %s; "
+                              "contact the PPUC/DMD team on Discord" % aid)
+            if known in (None, ""):
+                self.files[aid]["github_id"] = gid
+                self.written.add(aid)
         elif kind == "claim":
             if aid not in self.files:
                 raise Refused("the profile %r does not exist" % aid)
-            if aid in mine:
-                kind = "edit"
-            else:
-                held = self.files[aid].get("github")
-                self.review.append("@%s claims the profile %s%s" % (
-                    login, self.files[aid].get("name") or aid,
-                    " (now linked to @%s)" % held if held else ""))
-                self.files[aid]["github"] = login
-                self.changes.append("Profile: linked to the GitHub account @%s" % login)
-                self.written.add(aid)
+            if self.files[aid].get("github"):
+                raise Refused("the profile %s is already linked to a GitHub account; if it is yours, "
+                              "contact the PPUC/DMD team on Discord" % (self.files[aid].get("name") or aid))
+            self.review.append("@%s claims the profile %s" % (login, self.files[aid].get("name") or aid))
+            self.files[aid]["github"] = login
+            self.files[aid]["github_id"] = gid
+            self.changes.append("Profile: linked to the GitHub account @%s" % login)
+            self.written.add(aid)
         elif kind == "new":
             name = text((req.get("profile") or {}).get("name"), "Name", 32, required=True)
             aid = slugify(aid or name)
@@ -603,7 +624,8 @@ class Apply:
             base, n = aid, 2
             while aid in self.files:
                 aid, n = "%s-%d" % (base, n), n + 1
-            self.files[aid] = {"name": name, "github": login, "color": "#3ee8ff", "background": "hex"}
+            self.files[aid] = {"name": name, "github": login, "github_id": gid, "color": "#3ee8ff",
+                               "background": "hex"}
             self.review.append("@%s is a new author (%s)" % (login, name))
             self.changes.append("New author: %s" % name)
             self.written.add(aid)
@@ -641,20 +663,33 @@ class Apply:
         }
 
 
+def md(s, login=""):
+    """Text for the pull request comment, as plain text: no Markdown, HTML or @mentions (except of the
+    author who sent it). Texts come from the submission."""
+    def plain(part):
+        part = re.sub(r"([\\`*_\[\]<>!#|~])", r"\\\1", part)
+        return part.replace("@", "@\u200b")
+    s = str(s)
+    if not login:
+        return plain(s)
+    return ("@" + login).join(plain(p) for p in s.split("@" + login))
+
+
 def summary_text(result, note=""):
     lines = []
+    login = str(result.get("login") or "")
     if result.get("refused"):
-        lines.append("**This submission could not be applied:** %s." % result["refused"])
+        lines.append("**This submission could not be applied:** %s." % md(result["refused"], login))
         lines.append("")
         lines.append("Nothing was changed on the site. Fix it in the author portal and send it again.")
         return "\n".join(lines) + "\n"
-    who = "%s (@%s)" % (result["name"], result["login"])
+    who = "%s (@%s)" % (md(result["name"]), login)
     if result["auto"]:
         lines.append("Changes by %s, a verified author: they go live as soon as the site has been built." % who)
     else:
         lines.append("Changes by %s, **waiting for a review**:" % who)
         for r in result["review"]:
-            lines.append("- %s" % r)
+            lines.append("- %s" % md(r, login))
         lines.append("")
         lines.append("Merging this pull request publishes them%s." % (
             " and makes @%s a verified author: their later changes go live without a review" % result["login"]
@@ -662,11 +697,11 @@ def summary_text(result, note=""):
     lines.append("")
     lines.append("What changes:")
     for c in result["changes"]:
-        lines.append("- %s" % c)
+        lines.append("- %s" % md(c, login))
     if note:
         lines.append("")
         lines.append("Note from the author:")
-        lines.append("> " + note.replace("\n", "\n> "))
+        lines.append("> " + md(note).replace("\n", "\n> "))
     return "\n".join(lines) + "\n"
 
 
@@ -677,6 +712,8 @@ def main():
     ap.add_argument("--root", default=".")
     ap.add_argument("--result", default="portal-result.json")
     ap.add_argument("--summary", default="portal-summary.md")
+    ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""),
+                    help="owner/name of the site's repo: uploaded files must be its releases")
     args = ap.parse_args()
     root = os.path.abspath(args.root)
     with open(os.path.join(root, REQUEST), encoding="utf-8") as f:
@@ -684,7 +721,7 @@ def main():
     note = ""
     try:
         note = text(req.get("note"), "Note", 1000, lines=True)
-        result = Apply(root, req).run()
+        result = Apply(root, req, args.repo).run()
         status = 0
     except Refused as e:
         result = {"refused": str(e), "auto": False, "releases": [], "login": str(req.get("login") or "")}

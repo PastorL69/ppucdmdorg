@@ -59,10 +59,11 @@ jobs:
             echo "apply=no" >> "$GITHUB_OUTPUT"
           fi
 
+      # The commit this run was started for, not whatever the branch holds by now.
       - uses: actions/checkout@v4
         if: steps.todo.outputs.apply == 'yes'
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           token: ${{ steps.app.outputs.token }}
           fetch-depth: 0
 
@@ -131,7 +132,9 @@ jobs:
           rm -rf site
           git add -A
           git commit -q -m "Author portal: apply the submission"
-          git push -q origin "HEAD:$BRANCH"
+          # Fails if the author sent something newer meanwhile: the run for that one takes over.
+          git push -q origin "HEAD:refs/heads/$BRANCH"
+          applied=$(git rev-parse HEAD)
 
           if [ "$BUILD" != "success" ]; then
             printf '\n**The site could not be built with this change**, so it waits for a review. See the log of this check.\n' >> "$summary"
@@ -142,7 +145,9 @@ jobs:
             gh pr edit "$PR" --add-label "portal: publishing"
             gh pr comment "$PR" --body-file "$summary"
             title=$(gh pr view "$PR" --json title --jq .title)
-            gh pr merge "$PR" --squash --delete-branch --subject "$title" --body "Merged by the author portal: the author is verified."
+            # Only the commit checked here: never something pushed to the branch after it.
+            gh pr merge "$PR" --squash --delete-branch --match-head-commit "$applied" --subject "$title" \
+              --body "Merged by the author portal: the author is verified."
           else
             unlabel "portal: publishing"
             gh pr edit "$PR" --add-label "portal: review"
@@ -167,12 +172,23 @@ jobs:
         with:
           ref: main
 
-      # An uploaded file is published only if the merged data links to it; otherwise it is deleted.
+      # An uploaded file is published only if the merged data links to it; otherwise it is deleted. Only draft
+      # releases the portal made for the author of this pull request (portal/<login>) are touched: never a
+      # published release, nor someone else's upload.
       - name: Publish or delete the uploaded files
         run: |
+          login=${BRANCH#portal/}
           ids=$(printf '%s' "$BODY" | grep -o 'portal-releases: [0-9,]*' | head -1 | sed 's/portal-releases: //' | tr ',' ' ')
           for id in $ids; do
-            tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq .tag_name 2>/dev/null) || continue
+            info=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" \
+              --jq '[.draft, (.tag_name | startswith("serum/")), (.body | ascii_downcase)] | @tsv' 2>/dev/null) || continue
+            IFS=$'\t' read -r draft serum body <<< "$info"
+            if [ "$draft" != "true" ] || [ "$serum" != "true" ] ||
+               [ "$body" != "serum colorization file, uploaded through the author portal by @${login}." ]; then
+              echo "Skipped release $id: not a portal upload of @$login"
+              continue
+            fi
+            tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq .tag_name)
             if [ "$MERGED" = "true" ] && grep -rqF "/releases/download/$tag/" data/serum/authors; then
               gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -f make_latest=false >/dev/null
               echo "Published $tag"

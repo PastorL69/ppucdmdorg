@@ -7,7 +7,7 @@
 {%- set L = config.extra.legal %}
 
 {%- macro v(value) -%}
-{%- if value is string and value.startswith('TODO') -%}<mark class="legal-todo">{{ value }}</mark>{%- else -%}{{ value }}{%- endif -%}
+{%- if value is string and value.startswith('TODO') -%}<mark class="legal-todo">{{ value }}</mark>{%- else -%}{{ value | safe }}{%- endif -%}
 {%- endmacro %}
 
 {%- macro operator() %}
