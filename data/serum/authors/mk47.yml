@@ -4,7 +4,9 @@
 name: mk47
 aka: [Markus]
 github: mkalkbrenner
+website: https://ppuc.org
 donate: https://ko-fi.com/mk47_
+license: PPUC-CL-1.0-PDO
 bio: Founder of PPUC and developer of ZeDMD, libserum and dmdreader, the core software stack that runs on PPUC/DMD.
 avatar: { image: assets/img/authors/mk47.webp }
 color: "#ffe31a"
