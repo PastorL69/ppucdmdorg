@@ -3,9 +3,12 @@
 # portal (/serum/authors/edit/); editing it by hand is fine too.
 name: Kraken
 vpu: 35517-kraken
+github: Kraken74
+donate: https://ko-fi.com/kraken_serum
+license: PPUC-CL-1.0-PDO
 avatar: { image: assets/img/authors/kraken.webp }
 color: "#ff4b4b"
-background: lava
+background: amber
 
 colorizations:
   - { game: Lethal Weapon 3, maker: Data East, year: 1992, rom: lw3_208, version: 1.0.0, updated: 2026-07-09, vpu: 31120-lethal-weapon-3-serum-colorization }
