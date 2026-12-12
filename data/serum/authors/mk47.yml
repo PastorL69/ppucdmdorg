@@ -17,10 +17,11 @@ colorizations:
     rom: sttng_l7
     authors: [mk47, pastor]
     version: "1.05"
-    updated: 2026-01-15
+    updated: 2026-12-12
     colors: SD 65K colors
     license: PPUC-CL-1.0-PDO
     vpu: 22183-star-trek-the-next-generation-williams-1993-sd-65k-colors
+    file: https://github.com/PastorL69/ppucdmdorg/releases/download/serum/star-trek-the-next-generation/v1.05-202612121714/sttng_l7.cROMc
     donate_to: mk47
     released_by: pastor
     highlight: This colorization was made as a thank you to Markus (mk47), for everything he has done in the Serum scene. Any coffee for this one goes to him. ~Pastor
