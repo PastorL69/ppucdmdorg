@@ -66,14 +66,15 @@ jobs:
           token: ${{ steps.app.outputs.token }}
           fetch-depth: 0
 
-      # The worker only adds portal/: anything else on the branch is not a portal submission.
+      # The worker only adds portal/request.json and portal/uploads/: anything else on the branch is not a
+      # portal submission.
       - name: Check the branch
         if: steps.todo.outputs.apply == 'yes'
         run: |
           base=$(git merge-base origin/main HEAD)
-          other=$(git diff --name-only "$base" HEAD | grep -v '^portal/' || true)
+          other=$(git diff --name-only "$base" HEAD | grep -v -e '^portal/request\.json$' -e '^portal/uploads/' || true)
           if [ -n "$other" ]; then
-            echo "::error::A portal branch may only change portal/, not: $other"
+            echo "::error::A portal branch may only add portal/request.json and portal/uploads/, not: $other"
             exit 1
           fi
 

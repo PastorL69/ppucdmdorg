@@ -689,7 +689,10 @@ def main():
     except Refused as e:
         result = {"refused": str(e), "auto": False, "releases": [], "login": str(req.get("login") or "")}
         status = 2
-    shutil.rmtree(os.path.join(root, "portal"), ignore_errors=True)
+    # Take the submission away, never the rest of portal/ (the worker and its docs live there).
+    shutil.rmtree(os.path.join(root, "portal", "uploads"), ignore_errors=True)
+    if os.path.exists(os.path.join(root, "portal", "request.json")):
+        os.remove(os.path.join(root, "portal", "request.json"))
     with open(args.result, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, default=str)
     with open(args.summary, "w", encoding="utf-8") as f:
