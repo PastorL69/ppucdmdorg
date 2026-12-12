@@ -46,10 +46,10 @@ AVATAR_PRESETS = ["initials", "ball", "flipper", "star", "heart", "skull", "ghos
 BACKGROUNDS = ["hex", "plasma", "sunset", "ocean", "lava", "matrix", "neon", "amber"]
 RESERVED_IDS = {"edit", "index"}
 # Field names in words, for the summary of a change.
-LABELS = {"aka": "also known as", "vpu": "VPUniverse link", "rom": "ROM", "displays": "displays",
-          "highlight": "important description", "release_notes": "release notes", "donate_to": "coffee",
-          "released_by": "released by", "colors": "colours", "file": "download"}
-MAX_SHOTS = 24
+LABELS = {"aka": "also known as", "maker": "manufacturer", "vpu": "VPUniverse link", "rom": "ROM",
+          "displays": "displays", "highlight": "important description", "release_notes": "release notes",
+          "donate_to": "coffee", "released_by": "released by", "colors": "colours", "file": "download"}
+MAX_SHOTS = 9
 
 
 class Refused(Exception):
@@ -338,7 +338,7 @@ class Apply:
         if "game" in f or is_new:
             c["game"] = text(f.get("game"), "Game", 80, required=True)
         checks = {
-            "maker": lambda v: text(v, "Maker", 40),
+            "maker": lambda v: text(v, "Manufacturer", 40),
             "rom": lambda v: text(v, "ROM", 32),
             "version": lambda v: text(v, "Version", 30),
             "colors": lambda v: text(v, "Colours", 40),

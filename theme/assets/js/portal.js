@@ -64,6 +64,11 @@
     var d = new Date(iso);
     return isNaN(d) ? iso : d.toLocaleString(undefined, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
   }
+  // A day like 2026-12-01, as "1 December 2026" in the author's own way of writing dates.
+  function dayDate(iso) {
+    var d = new Date(iso + "T00:00:00");
+    return isNaN(d) ? iso : d.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  }
   // A moment in the author's own time zone: "today at 17:42", else "12 December at 17:42".
   function moment(iso) {
     var d = new Date(iso);
@@ -240,7 +245,7 @@
     "authors", "donate_to", "released_by", "highlight", "description", "release_notes"];
   var PROFILE_KEYS = ["name", "aka", "bio", "vpu", "website", "donate", "license", "color", "background", "avatar"];
   var LABELS = {
-    game: "game", maker: "maker", year: "year", rom: "ROM", version: "version", colors: "colours", note: "note",
+    game: "game", maker: "manufacturer", year: "year", rom: "ROM", version: "version", colors: "colours", note: "note",
     license: "license", vpu: "VPUniverse link", video: "video", displays: "displays", authors: "authors",
     donate_to: "coffee", released_by: "released by", highlight: "important description",
     description: "description", release_notes: "release notes", name: "name", aka: "also known as",
@@ -593,7 +598,7 @@
     // The machine.
     html += "<fieldset><legend>The machine</legend><div class=\"portal-grid\">" +
       input("Game", "game", f.game, ' maxlength="80" required') +
-      input("Maker", "maker", f.maker, ' maxlength="40" placeholder="Williams, Stern, Data East..."') +
+      input("Manufacturer", "maker", f.maker, ' maxlength="40" placeholder="Williams, Stern, Data East..."') +
       input("Year", "year", f.year, ' inputmode="numeric" maxlength="4" placeholder="1993"') +
       input("ROM", "rom", f.rom, ' maxlength="32" placeholder="tz_92"', "The PinMAME ROM name, or <code>multiple</code> for a pack.") +
       "</div></fieldset>";
@@ -625,6 +630,14 @@
     // Release notes.
     html += "<fieldset><legend>Release notes</legend><div class=\"portal-notes\">";
     f.release_notes.forEach(function (n, i) {
+      // Only the newest notes can be changed; older ones are shown folded, to read.
+      if (i > 0) {
+        html += '<details class="portal-note portal-note--old"><summary><strong>' + esc(n.version || "No version") + "</strong>" +
+          (n.date ? '<span class="portal-note-date">' + esc(dayDate(n.date)) + "</span>" : "") + "</summary>" +
+          (n.changes.length ? "<ul>" + n.changes.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" :
+            '<p class="field-hint">No changes listed.</p>') + "</details>";
+        return;
+      }
       html += '<div class="portal-note" data-note-i="' + i + '"><div class="portal-grid portal-grid--note">' +
         '<label class="field"><span class="label">Version</span><input data-nf="version" value="' + esc(n.version) + '" maxlength="30"></label>' +
         '<label class="field"><span class="label">Date</span><input type="date" data-nf="date" value="' + esc(n.date) + '"></label>' +
@@ -658,7 +671,7 @@
       (col.glass || col.glassUpload ? "Replace the picture" : "Upload a picture") + '</span><span class="field-hint">The artwork of the backglass, without the cabinet around it.</span></label></div></div>' +
       '<div class="field"><span class="label">Screenshots</span>' + shots +
       '<label class="portal-file"><input type="file" accept="image/png,image/jpeg,image/webp" multiple data-act="shots"><span class="btn btn--sm">Add screenshots</span>' +
-      '<span class="field-hint">Shown in this order. At most 24.</span></label></div></fieldset>';
+      '<span class="field-hint">Shown in this order. At most 9.</span></label></div></fieldset>';
 
     // Credits.
     var others = Object.keys(S.authors).filter(function (id) { return id !== col.owner; })
@@ -755,7 +768,7 @@
     if (act === "glass") {
       shrink(files[0], 1600).then(function (up) { col.glassUpload = up; renderCols(); refresh(); }, function (err) { alert(err.message); });
     } else if (act === "shots") {
-      if (col.shots.length + files.length > 24) { alert("At most 24 screenshots."); return; }
+      if (col.shots.length + files.length > 9) { alert("At most 9 screenshots."); return; }
       Promise.all(files.map(function (f) { return shrink(f, 1600); })).then(function (ups) {
         ups.forEach(function (up) { col.shots.push({ upload: up }); });
         renderCols(); refresh();
