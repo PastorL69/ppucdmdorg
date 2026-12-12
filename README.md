@@ -41,7 +41,8 @@ change their own file through the author portal, see [portal/README.md](portal/R
 `theme/assets/img/serum/backglass/<name>.webp` (sources in `data/backglass.yml`), its screenshots are
 `theme/assets/img/serum/shots/<slug>/*.webp`, and `displays:` says which displays it is made for.
 
-`source/` holds working files for the artwork (photos, cutouts) and is not part of the built site.
+`source/` holds working files for the artwork (photos, cutouts), on your own computer only: it is not in
+the repo (`.gitignore`) and not part of the built site.
 
 ## Build / run locally
 
