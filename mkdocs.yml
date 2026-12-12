@@ -66,6 +66,8 @@ extra:
   # sends the profile as a new GitHub issue at `profile_requests`.
   serum_links:
     portal_api: !ENV [PORTAL_API, ""]
+    # The ColorizingDMD and Serum Discord server. Use an invite that never expires.
+    discord: https://discord.gg/zBYf4yQgt
     editor: https://github.com/PPUC/PPUC-Colorizing-DMD
     editor_releases: https://github.com/PPUC/PPUC-Colorizing-DMD/releases
     libserum: https://github.com/PPUC/libserum

@@ -166,6 +166,7 @@ a:hover { color: var(--cyan-soft); }
   justify-content: center;
   gap: 8px;
   padding: 13px 24px;
+  text-align: center;
   font: 700 0.78rem/1 var(--font-display);
   letter-spacing: 0.12em;
   text-transform: uppercase;

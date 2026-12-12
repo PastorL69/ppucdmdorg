@@ -34,7 +34,7 @@ serum-bg {% if a.background.image %}serum-bg--image{% else %}serum-bg--{{ a.back
   </nav>
   <a class="serum-author-btn{% if active == 'edit' %} is-active{% endif %}" href="{{ 'serum/authors/edit/' | url }}"{% if active == 'edit' %} aria-current="page"{% endif %}>
     <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
-    {{- ' Author sign-in' if config.extra.serum_links.portal_api else ' For authors' }}
+    Author sign-in
   </a>
 </div>
 {%- endmacro %}
