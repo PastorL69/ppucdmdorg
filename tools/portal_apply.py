@@ -62,6 +62,17 @@ def today():
 
 # ---- Checking the fields ---------------------------------------------------------------------------------
 
+def version_nums(v):
+    """"1.05", "v2.1" or "1.0 beta" as numbers to compare; None for a text like "Not yet released"."""
+    m = re.match(r"v?\s*(\d+(?:\.\d+)*)", str(v or "").strip(), re.I)
+    if not m:
+        return None
+    nums = [int(x) for x in m.group(1).split(".")]
+    while len(nums) > 1 and nums[-1] == 0:
+        nums.pop()
+    return nums
+
+
 def text(value, field, limit, required=False, lines=False):
     if value is None:
         value = ""
@@ -342,7 +353,6 @@ class Apply:
             "rom": lambda v: text(v, "ROM", 32),
             "version": lambda v: text(v, "Version", 30),
             "colors": lambda v: text(v, "Colours", 40),
-            "note": lambda v: text(v, "Note", 140),
             "vpu": lambda v: vpu_path(v, "VPUniverse link", "colorization"),
             "video": lambda v: youtube(v, "Video"),
             "highlight": lambda v: text(v, "Important description", 400),
@@ -375,6 +385,16 @@ class Apply:
                 raise Refused("%s: Displays: pick from the displays listed" % c["game"])
             default = [str(d) for d in self.shared.get("default_displays") or []]
             simple["displays"] = [] if sorted(ds) == sorted(default) else [d for d in displays if d in ds]
+        # A version can only go up: not below the highest version the colorization had.
+        if not is_new and simple.get("version"):
+            now = version_nums(simple["version"])
+            known = [c.get("version")] + [n.get("version") for n in c.get("release_notes") or [] if isinstance(n, dict)]
+            tops = [(version_nums(v), v) for v in known if version_nums(v)]
+            if now and tops:
+                top, top_text = max(tops, key=lambda t: t[0])
+                if now < top:
+                    raise Refused("%s: Version: %s is lower than %s, the latest version; a version can't go down"
+                                  % (c["game"], simple["version"], top_text))
         for k, v in simple.items():
             if v not in ("", None, []):
                 c[k] = v

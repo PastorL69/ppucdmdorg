@@ -1499,7 +1499,7 @@ a:hover { color: var(--cyan-soft); }
 }
 .tag--rom { font-family: var(--font-mono); color: var(--yellow); border-color: rgba(255, 227, 26, 0.35); background: rgba(255, 227, 26, 0.06); }
 .tag--plain { color: var(--muted); border-color: var(--line); background: none; }
-.work-note, .work-credits { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.work-credits { margin: 0; font-size: 0.9rem; color: var(--muted); }
 .work-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin-top: auto; padding-top: 6px; }
 .work-date, .work-foot .btn { white-space: nowrap; }
 .work-foot .btn--sm { padding: 8px 12px; }
@@ -1640,7 +1640,6 @@ a:hover { color: var(--cyan-soft); }
 .col-game strong { display: block; color: var(--heading); }
 .col-game .muted { display: block; font-size: 0.85rem; }
 .col-game .row-tags { margin-top: 8px; align-items: center; }
-.row-note { font-size: 0.82rem; color: var(--muted); }
 .col-rom code { font: 0.85rem var(--font-mono); color: var(--yellow); }
 .col-version, .col-date { white-space: nowrap; color: var(--muted); }
 .col-dl { text-align: right; white-space: nowrap; }
@@ -1837,7 +1836,6 @@ a:hover { color: var(--cyan-soft); }
 .cz-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .cz-updated { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: 0.9rem; color: var(--muted); }
 .cz-updated svg { flex: none; color: var(--accent, var(--cyan)); }
-.cz-note { margin: 14px 0 0; color: var(--muted); }
 /* The important part of the description, under the maker: a short line marked by the author's colour. */
 .cz-highlight {
   margin: 0 0 16px;
@@ -2098,3 +2096,4 @@ a:hover { color: var(--cyan-soft); }
 .portal-shot-tools button:hover:not([disabled]) { color: #001418; background: var(--cyan); }
 .portal-shot-tools button[disabled] { opacity: 0.35; cursor: default; }
 .portal-col-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.portal-warn { margin: 10px 0 0; font-size: 0.9rem; color: var(--danger); }

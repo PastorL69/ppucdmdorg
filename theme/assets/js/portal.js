@@ -231,7 +231,7 @@
     return {
       game: text(f.game), maker: text(f.maker),
       year: f.year === "" || f.year == null ? "" : Number(f.year),
-      rom: text(f.rom), version: text(f.version), colors: text(f.colors), note: text(f.note),
+      rom: text(f.rom), version: text(f.version), colors: text(f.colors),
       license: text(f.license), vpu: vpuPath(f.vpu), video: text(f.video),
       displays: orderDisplays(f.displays && f.displays.length ? f.displays : defaultDisplays()),
       authors: f.authors && f.authors.length ? f.authors.slice() : [owner],
@@ -241,11 +241,11 @@
       release_notes: notes,
     };
   }
-  var COL_KEYS = ["game", "maker", "year", "rom", "version", "colors", "note", "license", "vpu", "video", "displays",
+  var COL_KEYS = ["game", "maker", "year", "rom", "version", "colors", "license", "vpu", "video", "displays",
     "authors", "donate_to", "released_by", "highlight", "description", "release_notes"];
   var PROFILE_KEYS = ["name", "aka", "bio", "vpu", "website", "donate", "license", "color", "background", "avatar"];
   var LABELS = {
-    game: "game", maker: "manufacturer", year: "year", rom: "ROM", version: "version", colors: "colours", note: "note",
+    game: "game", maker: "manufacturer", year: "year", rom: "ROM", version: "version", colors: "colours",
     license: "license", vpu: "VPUniverse link", video: "video", displays: "displays", authors: "authors",
     donate_to: "coffee", released_by: "released by", highlight: "important description",
     description: "description", release_notes: "release notes", name: "name", aka: "also known as",
@@ -326,11 +326,38 @@
   // Fields back in the shape of the data files (and of a submission).
   function denorm(f) {
     return {
-      game: f.game, maker: f.maker, year: f.year, rom: f.rom, version: f.version, colors: f.colors, note: f.note,
+      game: f.game, maker: f.maker, year: f.year, rom: f.rom, version: f.version, colors: f.colors,
       license: f.license, vpu: f.vpu, video: f.video, displays: f.displays.slice(), authors: f.authors.slice(),
       donate_to: f.donate_to.slice(), released_by: f.released_by, highlight: f.highlight, description: f.description,
       release_notes: f.release_notes.map(function (n) { return { version: n.version, date: n.date, changes: n.changes.slice() }; }),
     };
+  }
+
+  // ---- Versions ----
+  // "1.05", "v2.1" or "1.0 beta" as numbers to compare; null for a text like "Not yet released".
+  function versionNums(v) {
+    var m = /^v?\s*(\d+(?:\.\d+)*)/i.exec(text(v));
+    return m ? m[1].split(".").map(Number) : null;
+  }
+  function versionCmp(a, b) {
+    for (var i = 0; i < Math.max(a.length, b.length); i++) {
+      var d = (a[i] || 0) - (b[i] || 0);
+      if (d) return d < 0 ? -1 : 1;
+    }
+    return 0;
+  }
+  // A version can only go up: not below the highest version the colorization had.
+  function versionProblem(col) {
+    if (!col.orig || col.remove) return "";
+    var now = versionNums(col.cur.version);
+    if (!now) return "";
+    var top = null, topText = "";
+    [col.orig.version].concat(col.orig.release_notes.map(function (n) { return n.version; })).forEach(function (v) {
+      var n = versionNums(v);
+      if (n && (!top || versionCmp(n, top) > 0)) { top = n; topText = v; }
+    });
+    return top && versionCmp(now, top) < 0 ?
+      "The version can't go down: " + col.cur.version + " is lower than " + topText + ", the latest version of " + (col.cur.game || "this colorization") + "." : "";
   }
 
   // ---- Release notes ----
@@ -506,11 +533,13 @@
     $("[data-note-field]").hidden = S.mode === "edit";
     var btn = $("[data-publish]");
     var fresh = signature() !== S.sent;
-    var ready = hasChanges() && fresh && !S.uploads && !S.sending && (S.mode !== "new" || !!p.cur.name);
+    var bad = S.cols.map(versionProblem).filter(Boolean)[0];
+    var ready = hasChanges() && fresh && !S.uploads && !S.sending && !bad && (S.mode !== "new" || !!p.cur.name);
     btn.disabled = !ready;
     btn.textContent = S.sending ? "Sending…" : S.mode === "edit" ? "Publish changes" : "Send for review";
     var hint = $("[data-publish-hint]");
     if (S.uploads) hint.textContent = "Wait until the upload is done.";
+    else if (bad) hint.textContent = bad;
     else if (!fresh && lines.length) hint.textContent = "These changes have been sent.";
     else if (S.mode === "edit") hint.textContent = "Goes live within a few minutes, after an automatic check.";
     else hint.textContent = "The PPUC/DMD team checks your first submission. After that, your changes go live within minutes.";
@@ -678,8 +707,8 @@
     html += "<fieldset><legend>Release</legend><div class=\"portal-grid\">" +
       input("Version", "version", f.version, ' maxlength="30" placeholder="1.0"', "Or a text, like <em>Not yet released</em>.") +
       input("Colours", "colors", f.colors, ' maxlength="40" placeholder="SD 65K colors"') +
-      "</div>" + displays + lic + file +
-      input("Note <small>(optional, one short line)</small>", "note", f.note, ' maxlength="140"') + "</fieldset>";
+      '</div><p class="portal-warn" data-version-warn' + (versionProblem(col) ? "" : " hidden") + ">" + esc(versionProblem(col)) + "</p>" +
+      displays + lic + file + "</fieldset>";
 
     // Release notes.
     html += '<fieldset><legend>Release notes</legend><div class="portal-notes" data-notes>' + notesHtml(col) + "</div></fieldset>";
@@ -776,6 +805,9 @@
     else if (key === "description") f.description = longText(el.value);
     else f[key] = text(el.value);
     if (key === "version") {
+      var warn = $("[data-version-warn]", panel);
+      warn.textContent = versionProblem(col);
+      warn.hidden = !warn.textContent;
       syncNotes(col);
       $("[data-notes]", panel).innerHTML = notesHtml(col);
     }

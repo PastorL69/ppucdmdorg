@@ -93,7 +93,6 @@ serum-bg {% if a.background.image %}serum-bg--image{% else %}serum-bg--{{ a.back
     {%- if c.colors %}<li class="tag">{{ c.colors }}</li>{% endif %}
     {%- if c.version %}<li class="tag tag--plain">{% if c.version[:1].isdigit() %}v{% endif %}{{ c.version }}</li>{% endif %}
   </ul>
-  {%- if c.note %}<p class="work-note">{{ c.note }}</p>{% endif %}
   {%- set others = c.author_list | rejectattr("id", "equalto", skip) | list %}
   {%- if others %}
   <p class="work-credits">{% if skip %}With{% else %}By{% endif %} {% for a in others %}{{ author_link(a) }}{% if not loop.last %} {% endif %}{% endfor %}</p>

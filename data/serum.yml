@@ -47,7 +47,6 @@
 #   version, updated    the latest version and when it came out (YYYY-MM-DD); the version can be a text
 #                       instead, like "Not yet released"
 #   colors              optional: 64 colors, 65K colors, HD, B&W DMD, ...
-#   note                optional, one short line
 #   license             optional: an id from `licenses:` below (or plain text); without it, the
 #                       license of the main author, or else `default_license`
 #   vpu                 the file on VPUniverse, the part after vpuniverse.com/files/file/

@@ -73,10 +73,9 @@
               <div>
                 <a class="game-link" href="{{ serum.href(c) }}"><strong>{{ c.game }}</strong></a>
                 <span class="muted">{{ c.maker }}{% if c.year %} &middot; {{ c.year }}{% endif %}</span>
-                {%- if c.colors or c.note %}
+                {%- if c.colors %}
                 <span class="row-tags">
                   {%- if c.colors %}<span class="tag">{{ c.colors }}</span>{% endif %}
-                  {%- if c.note %}<span class="row-note">{{ c.note }}</span>{% endif %}
                 </span>
                 {%- endif %}
               </div>

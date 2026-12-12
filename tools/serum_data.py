@@ -25,7 +25,7 @@ AUTHOR_DIR = "data/serum/authors"
 PROFILE_FIELDS = ["name", "aka", "vpu", "github", "github_id", "signs", "website", "donate", "license", "bio",
                   "avatar", "color", "background"]
 COLORIZATION_FIELDS = ["game", "maker", "year", "rom", "slug", "displays", "authors", "version", "updated",
-                       "colors", "note", "license", "vpu", "file", "backglass", "video", "donate_to",
+                       "colors", "license", "vpu", "file", "backglass", "video", "donate_to",
                        "released_by", "highlight", "description", "release_notes"]
 NOTE_FIELDS = ["version", "date", "changes"]
 # Fields that make a colorization too big for one line: it is then written one field per line.
