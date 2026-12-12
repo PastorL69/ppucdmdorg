@@ -2002,11 +2002,16 @@ a:hover { color: var(--cyan-soft); }
 .portal-badge--ok { color: var(--ok); border-color: rgba(93, 255, 176, 0.45); }
 
 /* What happened to the last submission. */
-.portal-status { margin-bottom: 22px; padding: 14px 18px; border: 1px solid var(--line-strong); border-left-width: 3px; border-radius: 10px; background: rgba(62, 232, 255, 0.06); }
+.portal-status { position: relative; margin-bottom: 22px; padding: 14px 44px 14px 18px; border: 1px solid var(--line-strong); border-left-width: 3px; border-radius: 10px; background: rgba(62, 232, 255, 0.06); }
 .portal-status p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; }
 .portal-status a { white-space: nowrap; }
 .portal-status--ok { border-color: rgba(93, 255, 176, 0.5); background: rgba(93, 255, 176, 0.07); }
 .portal-status--error { border-color: rgba(255, 92, 122, 0.55); background: rgba(255, 92, 122, 0.08); }
+.portal-status-close {
+  position: absolute; top: 8px; right: 10px; width: 28px; height: 28px; padding: 0;
+  font-size: 1.2rem; line-height: 1; color: var(--muted); background: none; border: 0; border-radius: 6px; cursor: pointer;
+}
+.portal-status-close:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
 .portal-status-msg { flex-basis: 100%; white-space: pre-wrap; font-size: 0.9rem; color: var(--text); }
 
 /* Tabs: Profile | Colorizations. */

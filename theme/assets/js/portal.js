@@ -62,7 +62,14 @@
   function today() { return new Date().toISOString().slice(0, 10); }
   function longDate(iso) {
     var d = new Date(iso);
-    return isNaN(d) ? iso : d.toLocaleString(undefined, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    return isNaN(d) ? iso : d.toLocaleString(undefined, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+  }
+  // A moment in the author's own time zone: "today at 17:42", else "12 December at 17:42".
+  function moment(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    return d.toDateString() === new Date().toDateString() ? "today at " + time : longDate(iso);
   }
   function bytes(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
   function site(path) { return SITE + String(path || "").replace(/^\/+/, ""); }
@@ -900,20 +907,30 @@
 
   function status(st) {
     var box = $("[data-status]");
-    var link = st.url ? ' <a href="' + esc(st.url) + '" rel="noopener">See it on GitHub</a>' : "";
+    var link = st.url ? ' <a href="' + esc(st.url) + '" rel="noopener">See on GitHub</a>' : "";
     var html = "", kind = "info";
     if (st.status === "checking") html = '<span class="portal-spinner" aria-hidden="true"></span> Sent. Checking your changes…';
     else if (st.status === "publishing") html = '<span class="portal-spinner" aria-hidden="true"></span> Publishing your changes…';
-    else if (st.status === "published") { kind = "ok"; html = "Your changes are published. The site shows them within a few minutes."; }
-    else if (st.status === "review") html = "Your changes wait for a review by the PPUC/DMD team" + (st.when ? " (sent " + esc(longDate(st.when)) + ")" : "") +
+    else if (st.status === "published") {
+      kind = "ok";
+      html = "Your changes have been published" + (st.when ? " (" + esc(moment(st.when)) + ")" : "") + ". Expect them to be visible within a minute.";
+    }
+    else if (st.status === "review") html = "Your changes wait for a review by the PPUC/DMD team" + (st.when ? " (sent " + esc(moment(st.when)) + ")" : "") +
       ". You can keep changing things: sending again replaces what is waiting.";
-    else if (st.status === "refused") { kind = "error"; html = "Your changes could not be published:<span class=\"portal-status-msg\">" + esc(plain(st.message)) + "</span>"; }
+    else if (st.status === "refused") { kind = "error"; html = "Your changes" + (st.when ? " (" + esc(moment(st.when)) + ")" : "") + " could not be published:<span class=\"portal-status-msg\">" + esc(plain(st.message)) + "</span>"; }
     else if (st.status === "closed") html = "Your last submission was closed without being published.";
     else if (st.status === "error") { kind = "error"; html = esc(st.message); }
     box.className = "portal-status portal-status--" + kind;
-    box.innerHTML = "<p>" + html + (st.status === "error" ? "" : link) + "</p>";
+    // Waiting and checking stay; anything else the author can close.
+    var closable = st.status !== "checking" && st.status !== "publishing" && st.status !== "review";
+    box.innerHTML = "<p>" + html + (st.status === "error" ? "" : link) + "</p>" +
+      (closable ? '<button type="button" class="portal-status-close" aria-label="Close">\u00d7</button>' : "");
     box.hidden = false;
   }
+
+  $("[data-status]").addEventListener("click", function (e) {
+    if (e.target.closest(".portal-status-close")) this.hidden = true;
+  });
 
   // ---- Starting ----
   function enter(mode, author) {
@@ -925,12 +942,13 @@
     refresh();
     var pull = S.pending && S.pending.pull;
     if (pull) {
-      var recent = Date.now() - Date.parse(pull.updated) < 86400000;
+      // A published change is news for an hour; a refusal says why, so it stays a day.
+      var age = Date.now() - Date.parse(pull.updated);
       if (pull.state === "open") {
         status({ status: pull.status, url: pull.url, message: pull.message, when: pull.updated });
         if (pull.status === "checking" || pull.status === "publishing") poll(0);
-      } else if (recent && (pull.status === "published" || pull.status === "refused")) {
-        status({ status: pull.status, url: pull.url, message: pull.message });
+      } else if ((pull.status === "published" && age < 3600000) || (pull.status === "refused" && age < 86400000)) {
+        status({ status: pull.status, url: pull.url, message: pull.message, when: pull.updated });
       }
     }
   }
