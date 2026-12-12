@@ -310,6 +310,7 @@
       if (item.remove) { col.remove = true; return; }
       var f = normCol(Object.assign({}, denorm(col.cur), item.fields || {}), col.owner);
       col.cur = f;
+      col.oldNotes = null;
       if (item.file_upload) col.file = copy(item.file_upload);
       if (item.backglass_upload) col.glassUpload = { name: item.backglass_upload, pending: true, url: "" };
       if (item.shots) {
@@ -330,6 +331,59 @@
       donate_to: f.donate_to.slice(), released_by: f.released_by, highlight: f.highlight, description: f.description,
       release_notes: f.release_notes.map(function (n) { return { version: n.version, date: n.date, changes: n.changes.slice() }; }),
     };
+  }
+
+  // ---- Release notes ----
+  // Only the notes of the version under Release can be written; older ones are kept as they are.
+  // Raising the version starts new notes for it (col.noteDraft), so there is one set per version.
+  function notesOf(col) {
+    if (!col.oldNotes) {
+      var list = col.cur.release_notes.slice();
+      var known = (col.orig ? col.orig.release_notes : []).map(function (n) { return n.version; });
+      col.noteDraft = { date: today(), changes: [] };
+      // New notes from a submission that still waits are the draft again.
+      if (list[0] && known.indexOf(list[0].version) < 0) {
+        var d = list.shift();
+        col.noteDraft = { date: d.date || today(), changes: d.changes.slice() };
+      }
+      col.oldNotes = list;
+    }
+    return col;
+  }
+  function editableNote(col) {
+    notesOf(col);
+    var v = col.cur.version, old = col.oldNotes;
+    if (!v) return null;
+    if (old[0] && old[0].version === v) return old[0];
+    if (old.some(function (n) { return n.version === v; })) return null;
+    return col.noteDraft;
+  }
+  function syncNotes(col) {
+    notesOf(col);
+    var f = col.cur, d = col.noteDraft, old = col.oldNotes;
+    var own = f.version && !old.some(function (n) { return n.version === f.version; });
+    f.release_notes = (own && d.changes.length ? [{ version: f.version, date: d.date || today(), changes: d.changes.slice() }] : []).concat(old);
+  }
+  function notesHtml(col) {
+    var f = col.cur, n = editableNote(col), html = "";
+    if (n) {
+      html += '<div class="portal-note"><div class="portal-grid portal-grid--note">' +
+        '<div class="field"><span class="label">Version</span><span class="portal-note-version">' + esc(f.version) + "</span></div>" +
+        '<label class="field"><span class="label">Date</span><input type="date" data-nf="date" value="' + esc(n.date) + '"></label></div>' +
+        '<label class="field"><span class="label">What changed <small>(one change per line)</small></span><textarea data-nf="changes" rows="' +
+        Math.max(2, Math.min(8, n.changes.length + 1)) + '" maxlength="6000">' + esc(n.changes.join("\n")) + "</textarea></label></div>";
+    } else {
+      html += '<p class="field-hint">' + (f.version ? "Version " + esc(f.version) + " is an older version: raise the version under Release to write new release notes." :
+        "Fill in the version under Release to write what changed in it.") + "</p>";
+    }
+    col.oldNotes.forEach(function (o) {
+      if (o === n) return;
+      html += '<details class="portal-note portal-note--old"><summary><strong>' + esc(o.version || "No version") + "</strong>" +
+        (o.date ? '<span class="portal-note-date">' + esc(dayDate(o.date)) + "</span>" : "") + "</summary>" +
+        (o.changes.length ? "<ul>" + o.changes.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" :
+          '<p class="field-hint">No changes listed.</p>') + "</details>";
+    });
+    return html;
   }
 
   // ---- What changed ----
@@ -628,24 +682,7 @@
       input("Note <small>(optional, one short line)</small>", "note", f.note, ' maxlength="140"') + "</fieldset>";
 
     // Release notes.
-    html += "<fieldset><legend>Release notes</legend><div class=\"portal-notes\">";
-    f.release_notes.forEach(function (n, i) {
-      // Only the newest notes can be changed; older ones are shown folded, to read.
-      if (i > 0) {
-        html += '<details class="portal-note portal-note--old"><summary><strong>' + esc(n.version || "No version") + "</strong>" +
-          (n.date ? '<span class="portal-note-date">' + esc(dayDate(n.date)) + "</span>" : "") + "</summary>" +
-          (n.changes.length ? "<ul>" + n.changes.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" :
-            '<p class="field-hint">No changes listed.</p>') + "</details>";
-        return;
-      }
-      html += '<div class="portal-note" data-note-i="' + i + '"><div class="portal-grid portal-grid--note">' +
-        '<label class="field"><span class="label">Version</span><input data-nf="version" value="' + esc(n.version) + '" maxlength="30"></label>' +
-        '<label class="field"><span class="label">Date</span><input type="date" data-nf="date" value="' + esc(n.date) + '"></label>' +
-        '<button type="button" class="portal-link portal-note-del" data-act="note-del" aria-label="Remove these release notes">Remove</button></div>' +
-        '<label class="field"><span class="label">What changed <small>(one change per line)</small></span><textarea data-nf="changes" rows="' +
-        Math.max(2, Math.min(8, n.changes.length + 1)) + '" maxlength="6000">' + esc(n.changes.join("\n")) + "</textarea></label></div>";
-    });
-    html += '</div><button type="button" class="btn btn--sm" data-act="note-add">+ Add release notes</button></fieldset>';
+    html += '<fieldset><legend>Release notes</legend><div class="portal-notes" data-notes>' + notesHtml(col) + "</div></fieldset>";
 
     // Description.
     html += "<fieldset><legend>Description</legend>" +
@@ -738,17 +775,22 @@
     } else if (key === "vpu") f.vpu = vpuPath(el.value);
     else if (key === "description") f.description = longText(el.value);
     else f[key] = text(el.value);
+    if (key === "version") {
+      syncNotes(col);
+      $("[data-notes]", panel).innerHTML = notesHtml(col);
+    }
     if (key === "game") $(".portal-col-title h2", panel).textContent = f.game || "A new colorization";
     refresh();
   }
 
   function readNote(el) {
     var col = current();
-    var box = el.closest("[data-note-i]");
-    var n = col.cur.release_notes[Number(box.getAttribute("data-note-i"))];
+    var n = col && editableNote(col);
+    if (!n) return;
     var k = el.getAttribute("data-nf");
     if (k === "changes") n.changes = el.value.split("\n").map(text).filter(Boolean);
     else n[k] = text(el.value);
+    syncNotes(col);
     refresh();
   }
 
@@ -789,12 +831,7 @@
       S.open = col.key;
     } else if (act === "back") { S.open = null; renderCols(); refresh(); toPanel(); return; }
     else if (!col) return;
-    else if (act === "note-add") {
-      var last = col.cur.release_notes[0];
-      col.cur.release_notes.unshift({ version: last && last.version === col.cur.version ? "" : col.cur.version, date: today(), changes: [] });
-    } else if (act === "note-del") {
-      col.cur.release_notes.splice(Number(btn.closest("[data-note-i]").getAttribute("data-note-i")), 1);
-    } else if (act.indexOf("shot-") === 0) {
+    else if (act.indexOf("shot-") === 0) {
       var i = Number(btn.closest("[data-shot-i]").getAttribute("data-shot-i"));
       var s = col.shots;
       if (act === "shot-del") s.splice(i, 1);
@@ -804,6 +841,7 @@
     else if (act === "undo") {
       if (!confirm("Undo all your changes to this colorization?")) return;
       col.cur = copy(col.orig);
+      col.oldNotes = null;
       col.file = null; col.glassUpload = null;
       var byName = {};
       col.shots.forEach(function (x) { if (!x.upload) byName[x.name] = x; });

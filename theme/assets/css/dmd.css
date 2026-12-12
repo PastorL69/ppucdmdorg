@@ -2064,7 +2064,7 @@ a:hover { color: var(--cyan-soft); }
 .portal-col-title p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
 .portal-grid { display: grid; gap: 16px; }
 @media (min-width: 640px) { .portal-grid { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 640px) { .portal-grid--note { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; } }
+@media (min-width: 640px) { .portal-grid--note { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; } }
 .portal-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .portal-chip { position: relative; cursor: pointer; }
 .portal-chip input { position: absolute; opacity: 0; pointer-events: none; }
@@ -2079,7 +2079,7 @@ a:hover { color: var(--cyan-soft); }
 .portal-notes { display: grid; gap: 14px; }
 .portal-notes:empty { display: none; }
 .portal-note { display: grid; gap: 12px; padding: 16px; background: rgba(3, 9, 11, 0.35); border: 1px dashed var(--line-strong); border-radius: 12px; }
-.portal-note-del { justify-self: start; padding-bottom: 12px; }
+.portal-note-version { display: flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 1.05rem; color: var(--text); }
 .portal-note--old { display: block; padding: 12px 16px; border-style: solid; border-color: var(--line); }
 .portal-note--old summary { cursor: pointer; display: flex; align-items: baseline; gap: 12px; color: var(--muted); }
 .portal-note--old summary strong { color: var(--text); }
