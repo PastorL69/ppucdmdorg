@@ -138,7 +138,8 @@
       {%- endif %}
       <div class="cz-actions">
         {{ serum.download(c) }}
-        {%- if vpu %}
+        {#- With a file to download here, VPUniverse is no longer needed as the place to get it. #}
+        {%- if vpu and not c.file %}
         <a class="btn btn--sm" href="{{ vpu }}" rel="noopener">On VPUniverse <span aria-hidden="true">&nearr;</span></a>
         {%- endif %}
         {%- for a in c.donate_authors %}
