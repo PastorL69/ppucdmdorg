@@ -4,11 +4,12 @@
 name: Pastor
 aka: [Jan, Pastor69, PastorLUL]
 vpu: 42770-pastorlul
+github: PastorL69
 donate: https://ko-fi.com/example
 license: PPUC-CL-1.0-PDO
 avatar: { image: assets/img/authors/pastor.webp }
 color: "#ff3fa4"
-background: plasma
+background: neon
 
 colorizations:
   - { game: "TRON: Legacy", maker: Stern, year: 2011, rom: trn_174h, version: "2.03", updated: 2026-07-11, colors: SD/HD 65K colors, vpu: 18393-tron-legacy-stern-2011-sdhd-65k-colors }
