@@ -4,7 +4,7 @@ template: serum.html
 description: Serum, the colorization format for dot matrix displays, with every Serum colorization, their authors and the PPUC Colorizing DMD editor.
 kicker: Serum
 heading: Serum colorizations
-lead: Serum turns the single-colour dot matrix display of a pinball machine into full colour. Here you find every colorization, the people who make them, and the editor to make your own.
+lead: Serum turns the single colour dot matrix display of a pinball machine into full colour. Here you find every colorization, the authors, and the editor to create your own.
 ---
 ## What Serum is
 
@@ -47,11 +47,3 @@ colorization.
 Please read that license and respect the author's choices when you use their work. Serum colorizations
 are made in people's free time and shared for free, as they are: the least we can ask is that you respect
 that time. [Click here to read about licenses](https://ppuc.github.io/docs/docs/colorization_license/).
-
-## Downloads
-
-All colorizations will be available for download here, on ppucdmd.org, with the permission of their
-authors. For now, each file is linked to VPUniverse.
-
-Are you a colorization author? [Set up your profile](authors/edit.md): choose your avatar and banner, and
-add a donation link.
